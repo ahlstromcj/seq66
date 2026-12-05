@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2020-03-07
- * \updates       2026-05-09
+ * \updates       2026-12-04
  * \license       GNU GPLv2 or above
  *
  *  nsmbase is an Non Session Manager (NSM) OSC client helper.  The NSM API
@@ -121,6 +121,7 @@
 #include "util/basic_macros.hpp"        /* not_nullptr(), warnprint(), etc. */
 #include "nsm/nsmbase.hpp"              /* seq66::nsmbase class             */
 #include "nsm/nsmmessagesex.hpp"        /* seq66::nsm new message functions */
+#include "util/filefunctions.hpp"       /* filename_base()                  */
 
 #if defined __clang__
 #include "lo/lo_osc_types.h"
@@ -654,22 +655,30 @@ nsmbase::send_announcement
 {
     std::string message;
     std::string pattern;
-    bool result = lo_is_valid();
+    bool result { lo_is_valid() };
     if (result)
         result = nsm::server_msg(nsm::tag::announce, message, pattern);
 
     if (result)
     {
-        const char * packagename = appname.c_str();
-        const char * app = exename.c_str();
-        const char * caps = capabilities.c_str();
-        int pid = int(getpid());
-        int rc = lo_send_from           /* "/nsm/server/announce" "sssiii"  */
-        (
-            m_lo_address, m_lo_server, LO_TT_IMMEDIATE_2,
-            message.c_str(), pattern.c_str(), packagename, caps, app,
-            NSM_API_VERSION_MAJOR, NSM_API_VERSION_MINOR, pid
-        );
+        /*
+         * Issue #150 We need to send only the base name of the executable.
+         */
+
+        std::string basename { filename_base(exename) };
+        const char * packagename { appname.c_str() };
+        const char * app { basename.c_str() };          /* exename.c_str()  */
+        const char * caps { capabilities.c_str() };
+        int pid { int(getpid()) };
+        int rc
+        {
+            lo_send_from                /* "/nsm/server/announce" "sssiii"  */
+            (
+                m_lo_address, m_lo_server, LO_TT_IMMEDIATE_2,
+                message.c_str(), pattern.c_str(), packagename, caps, app,
+                NSM_API_VERSION_MAJOR, NSM_API_VERSION_MINOR, pid
+            )
+        };
         result = rc != (-1);
 
         std::string text = "sent package " + appname +

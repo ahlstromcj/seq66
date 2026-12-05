@@ -1,7 +1,7 @@
 TO DO for Seq66 0.99.29
 
 Chris Ahlstrom
-2019-04-13 to 2026-11-13
+2019-04-13 to 2026-12-04
 
     -   In qrpnframe, we can replace rpn_select_xxx with
         rpn::parameter values.
@@ -21,6 +21,7 @@ Chris Ahlstrom
     -   Tweak ./work.sh --window --nsis to copy the generated
         qpseq66.exe to release/, and make the 7z pack as well.
         Also look into Windows CLI build as well.
+    -   #150 NSM issue
 
 Back burner:
 
@@ -440,6 +441,26 @@ ISSUES:
 
     But for everything I try, I am not hearing a metronome, nor a count in.
 
+#150 NSM: don't announce with absolute path
+
+    Qseq66 announces with absolute path /usr/bin/qseq66, it should be the
+    executable  name only, qseq66.
+
+    [seq66] /nsm/server/announce-->[sssiii] sent package seq66;
+    app /usr/bin/qseq66; capabilities :dirty:message:optional-gui:
+
+    Other then that it seems to be working. There is a log msg NSM no reply!
+    Which might be false alarm. Tested in JASM Sessions.
+
+    I think these are related: https://github.com/ahlstromcj/seq66/issues/131
+
+    My guess: nsm daemon launches qseq66, qseq announces itself with
+    executable_name /usr/bin/qseq66, nsmd thinks it is a new application and
+    now you see two instances of qseq66 in nsmd gui.
+
+    And I think qseq66 should give up on NSM if it finds `NSM_URL` but announce
+    fails.  Maybe even exit with a error.  In my test announce fails, qseq66 is
+    aware of that, but it still sends messages to the NSM daemon.
 
 = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
 

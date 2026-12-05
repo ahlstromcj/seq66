@@ -2184,7 +2184,7 @@ filename_path (const std::string & fullpath)
 }
 
 /**
- *  Uses filename_split to extract only the base part of the file
+ *  Uses filename_split() to extract only the base part of the file
  *  specification ("xxxx.yyy").
  *
  * \param fullpath

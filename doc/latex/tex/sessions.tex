@@ -6,7 +6,7 @@
 % \library     Documents
 % \author      Chris Ahlstrom
 % \date        2020-10-03
-% \update      2026-09-05
+% \update      2026-12-04
 % \version     $Revision$
 % \license     $XPC_GPL_LICENSE$
 %
@@ -375,7 +375,7 @@ qseq66 --jack --jack-slave --jack-session-uuid 84670 --home ${SESSION_DIR}
    imported automatically.
    Now, the user must use the
    \textbf{File / Import / Project Configuration...}
-   command to import an existing setup..
+   command to import an existing setup.
 
    For illustration, we run \textsl{NSM} from a terminal window, which can be
    very helpful when problems occur.
@@ -383,7 +383,7 @@ qseq66 --jack --jack-slave --jack-session-uuid 84670 --home ${SESSION_DIR}
 \begin{verbatim}
    $ non-session-manager
    [non-session-manager] Starting daemon...
-   [nsmd] Session root is: /home/user/NSM Sessions
+   [nsmd] Session root is: /home/user/NSM Sessions -or- ~/.local/share/nsm
    NSM_URL=osc.udp://mycomputer.mls:19625/
    [nsmd] Listing sessions
 \end{verbatim}
@@ -636,7 +636,7 @@ qseq66 --jack --jack-slave --jack-session-uuid 84670 --home ${SESSION_DIR}
 
    \begin{verbatim}
       $ nsmd --osc-port 9999
-      [nsmd] Session root is: /home/user/NSM Sessions
+      [nsmd] Session root is: /home/user/NSM Sessions -or- ~/.local/share/nsm
       NSM_URL=osc.udp://mycomputer.mls:9999/
    \end{verbatim}
 
@@ -658,9 +658,10 @@ qseq66 --jack --jack-slave --jack-session-uuid 84670 --home ${SESSION_DIR}
    Note that there are many implementations of NSM clients:
    \textsl{Agordejo} \cite{agordejo},
    \textsl{RaySession} \cite{raysession},
-   and the
+   the
    \textsl{New/Non Session Manager} \cite{nsm}
-   with the JACK project's \texttt{nsm-legacy-gui}.
+   with the JACK project's \texttt{nsm-legacy-gui},
+   and \textsl{JASM-Sessions} \cite{jasm}.
 
 \subsubsection{Session Management / NSM / Debugging}
 \label{subsubsec:sessions_debugging}
