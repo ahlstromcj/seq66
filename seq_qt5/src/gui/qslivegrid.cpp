@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2019-06-21
- * \updates       2026-10-16
+ * \updates       2026-12-08
  * \license       GNU GPLv2 or above
  *
  *  This class is the Qt counterpart to the mainwid class.  This version is
@@ -2309,7 +2309,19 @@ qslivegrid::popup_menu ()
                 {
                     bool active;
                     std::string busname;
-                    if (perf().ui_get_input(bussbyte(bus), active, busname))
+
+                    /*
+                     * ca 2026-12-08. Pass true to use port alias if set.
+                     */
+
+                    bool ok
+                    {
+                        perf().ui_get_input
+                        (
+                            bussbyte(bus), active, busname, true
+                        )
+                    };
+                    if (ok)
                     {
                         QAction * a { new_qaction(busname, menuinbuss) };
                         a->setCheckable(true);
@@ -2365,7 +2377,12 @@ qslivegrid::popup_menu ()
             {
                 e_clock ec;
                 std::string busname;
-                if (perf().ui_get_clock(bussbyte(bus), ec, busname))
+
+                /*
+                 * ca 2026-12-08. Pass true to use port alias if set.
+                 */
+
+                if (perf().ui_get_clock(bussbyte(bus), ec, busname, true))
                 {
                     bool disabled { port_unusable(ec) }; // e_clock::disabled
                     QAction * a { new_qaction(busname, menubuss) };

@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-01-01
- * \updates       2026-10-14
+ * \updates       2026-12-08
  * \license       GNU GPLv2 or above
  *
  *      This version is located in Edit / Preferences.
@@ -244,7 +244,12 @@ qseditoptions::setup_clock_combo_box (int buses)
     {
         std::string busname;
         e_clock ec;
-        bool good = perf().ui_get_clock(bussbyte(b), ec, busname);
+
+        /*
+         * ca 2026-12-08. Pass true to use the alias, if provided.
+         */
+
+        bool good = perf().ui_get_clock(bussbyte(b), ec, busname, true);
         if (good)
         {
             bool active { ! port_unavailable(ec) };
@@ -277,7 +282,12 @@ qseditoptions::refresh_clock_combo_box (bool fix)
     {
         std::string busname;
         e_clock ec;
-        bool good = perf().ui_get_clock(bussbyte(b), ec, busname);
+
+        /*
+         * ca 2026-12-08. Pass true to use the alias, if provided.
+         */
+
+        bool good = perf().ui_get_clock(bussbyte(b), ec, busname, true);
         if (good)
         {
             bool active { fix || ! port_unavailable(ec) };
@@ -317,7 +327,15 @@ qseditoptions::setup_input_combo_box (int buses)
     {
         std::string busname;
         bool inputing;
-        bool good = perf().ui_get_input(bussbyte(bus), inputing, busname);
+
+        /*
+         * ca 2026-12-08. Pass true to use the alias, if provided.
+         */
+
+        bool good
+        {
+            perf().ui_get_input(bussbyte(bus), inputing, busname, true)
+        };
         if (good)
         {
             bool enabled = ! perf().is_input_system_port(bus);
@@ -344,7 +362,15 @@ qseditoptions::refresh_input_combo_box ()
     {
         std::string busname;
         bool inputing;
-        bool good = perf().ui_get_input(bussbyte(bus), inputing, busname);
+
+        /*
+         * ca 2026-12-08. Pass true to use the alias, if provided.
+         */
+
+        bool good
+        {
+            perf().ui_get_input(bussbyte(bus), inputing, busname, true)
+        };
         if (good)
         {
             bool enabled = ! perf().is_input_system_port(bus);  /* announce */
@@ -1115,7 +1141,12 @@ qseditoptions::setup_tab_metronome ()
         {
             e_clock ec;
             std::string busname;
-            if (perf().ui_get_clock(bussbyte(b), ec, busname))
+
+            /*
+             * ca 2026-12-08. Pass true to use the alias, if provided.
+             */
+
+            if (perf().ui_get_clock(bussbyte(b), ec, busname, true))
             {
                 bool active { port_active(ec) };
                 out->addItem(qt(busname));
@@ -1208,7 +1239,12 @@ qseditoptions::setup_tab_metronome ()
         {
             std::string busname;
             bool inputing;
-            bool good = perf().ui_get_input(b, inputing, busname);
+
+            /*
+             * ca 2026-12-08. Pass true to use the alias, if provided.
+             */
+
+            bool good = perf().ui_get_input(b, inputing, busname, true);
             if (good)
             {
                 /*
@@ -1263,7 +1299,12 @@ qseditoptions::setup_tab_metronome ()
         {
             e_clock ec;
             std::string busname;
-            if (perf().ui_get_clock(bussbyte(b), ec, busname))
+
+            /*
+             * ca 2026-12-08. Pass true to use the alias, if provided.
+             */
+
+            if (perf().ui_get_clock(bussbyte(b), ec, busname, true))
             {
                 bool on = port_active(ec);
                 if (on)

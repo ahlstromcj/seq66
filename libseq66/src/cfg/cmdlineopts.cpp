@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2015-11-20
- * \updates       2026-07-14
+ * \updates       2026-12-06
  * \license       GNU GPLv2 or above
  *
  *  The "rc" command-line options override setting that are first read from
@@ -264,7 +264,8 @@ static const std::string s_help_1a
 #endif
     "   -X, --playlist filename Load playlists (from \"home\" directory).\n"
 #if SEQ66_RTMIDI_SUPPORT
-    "   -m, --manual-ports      Create virtual ports (ALSA/JACK).\n"
+    "   -m, --manual-ports      Create virtual ports (ALSA/JACK). Also see\n"
+    "                           --option virtual=o,i below to set port counts.\n"
 #endif
     "   -a, --auto-ports        Auto-Connect MIDI ports.\n"
 };
@@ -1074,17 +1075,23 @@ cmdlineopts::parse_command_line_options (int argc, char * argv [])
                 s_long_options, &option_index
             )
         };
-        if (c == c_missing_arg || c == c_bad_option)
+
+        /*
+         * If "--option" is used without a follow-on argument, c = 1
+         * and somehow we get a segfault. c_missing_arg = 58 = ':'
+         * and c_bad_option = 63 = '?'. The value -1 indicates all
+         * options have been processed.
+         */
+
+        if (c == c_missing_arg || c == c_bad_option || c == 1)
         {
             char tmp[32];
             snprintf(tmp, sizeof tmp, "'%s'", argv[optind-1]);
             error_message("Bad option encountered", tmp);
             return (-1);
         }
-        else if (c == (-1))                                         /* done */
-        {
-            break;
-        }
+        else if (c == (-1))
+            break;                      /* no more command-line arguments   */
 
         std::string soptarg;
         if (not_nullptr(optarg))
@@ -1097,7 +1104,7 @@ cmdlineopts::parse_command_line_options (int argc, char * argv [])
             break;
 
 #if SEQ66_JACK_SUPPORT
-        case '1':                   /* added for consistency with --alsa    */
+        case '1':                       /* for consistency with --alsa      */
         case 't':
             rc().with_jack_midi(true);
             break;

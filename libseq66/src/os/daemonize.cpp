@@ -21,7 +21,7 @@
  * \library       seq66 application (from PSXC library)
  * \author        Chris Ahlstrom
  * \date          2005-07-03 to 2007-08-21 (pre-Sequencer24/64)
- * \updates       2026-05-19
+ * \updates       2026-12-06
  * \license       GNU GPLv2 or above
  *
  *  Daemonization module of the POSIX C Wrapper (PSXC) library
@@ -554,10 +554,18 @@ bool
 session_close ()
 {
     bool result = sg_needs_close;
+#if defined PLATFORM_DEBUG
     if (result)
         warn_message("App marked for close...");
+#endif
 
-    sg_needs_close = false;
+    /*
+     * We don't need this at closing time, and it can cause the app
+     * not to close if the session_close() call came at the wrong time.
+     *
+     * sg_needs_close = false;
+     */
+
     return result;
 }
 
@@ -616,6 +624,33 @@ signal_end_restart ()
  *  Note that SIGSTOP and SIGKILL cannot be blocked, ignored, or caught by a
  *  handler.  Also note that SIGKILL bypasses the SIGTERM handler; it is a last
  *  resort for runaway processes that don't respond to SIGTERM.
+ *
+ *  SIGHUP (signal 1): Hangup
+ *  SIGINT (signal 2): Interrupt (usually sent by Ctrl+C)
+ *  SIGQUIT (signal 3): Quit
+ *  SIGKILL (signal 9): Kill (cannot be caught or ignored)
+ *  SIGTERM (signal 15): Termination signal
+ *  SIGSTOP (signal 19): Stop the process (cannot be caught or ignored)
+ *
+ *  SIGTERM: The Polite Request.  SIGTERM (signal 15) is the default signal
+ *  sent by the kill command. It’s a gentle request asking the process to
+ *  terminate gracefully. SIGTERM is the preferred way to end a process
+ *  because it allows the program to shut down gracefully, saving data
+ *  and releasing resources properly.  When a process receives SIGTERM:
+ *
+ *      It can perform cleanup operations.
+ *      It has the opportunity to save its state.
+ *      It can close open files and network connections.
+ *      Child processes are not automatically terminated.
+ *
+ *  SIGKILL:
+ *
+ *      The process is immediately terminated.
+ *      No cleanup operations are performed.
+ *      The process has no chance to save its state.
+ *      Child processes become orphans and are adopted by the init process.
+ *      This can lead to: Corrupted files, leaked resources, and
+ *      incomplete transactions.
  */
 
 static void

@@ -28,7 +28,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-11-13
- * \updates       2026-09-17
+ * \updates       2026-12-08
  * \license       GNU GPLv2 or above
  *
  *  The main player!  Coordinates sets, patterns, mutes, playlists, you name
@@ -2909,15 +2909,26 @@ public:
     std::string pulses_to_measure_string (midipulse tick) const;
     std::string pulses_to_time_string (midipulse tick) const;
 
+    /*
+     * ca 2026-12-08.
+     * The last parameter was statusshow, but it was always set to false
+     * anywhere it was used. So now we repurpose the parameter to
+     * shorten the returned names if desired.
+     */
+
     bool ui_set_input (bussbyte bus, bool active);
     bool ui_get_input
     (
-        bussbyte bus, bool & active, std::string & n, bool statusshow = false
+        bussbyte bus,
+        bool & active, std::string & n,
+        bool shorten = false
     ) const;
     bool ui_set_clock (bussbyte bus, e_clock clocktype);
     bool ui_get_clock
     (
-        bussbyte bus, e_clock & e, std::string & n, bool statusshow = false
+        bussbyte bus,
+        e_clock & e, std::string & n,
+        bool shorten = false
     ) const;
     bool port_maps_active () const;
 

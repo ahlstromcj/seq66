@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom and others
  * \date          2018-11-12
- * \updates       2026-09-25
+ * \updates       2026-12-08
  * \license       GNU GPLv2 or above
  *
  *  Also read the comments in the Seq64 version of this module, perform.
@@ -1209,7 +1209,7 @@ performer::true_input_bus (bussbyte nominalbuss) const
         {
             bool busstatus;                         /* not used here        */
             std::string busname;                    /* this is what we want */
-            (void) ui_get_input(nominalbuss, busstatus, busname, false);
+            (void) ui_get_input(nominalbuss, busstatus, busname);
 
             std::string msg { "Unavailable input bus " };
             msg += std::to_string(unsigned(nominalbuss));
@@ -1240,7 +1240,7 @@ performer::true_input_bus (bussbyte nominalbuss) const
  * \param [out] n
  *      Holds the name of the bus, if found.
  *
- * \param statusshow
+ * \param shorten
  *      If true (the default) and the bus is unavailable, then append
  *      "(unavailable)" to the name of *      the bus.
  *
@@ -1252,11 +1252,15 @@ performer::true_input_bus (bussbyte nominalbuss) const
 bool
 performer::ui_get_input
 (
-    bussbyte bus, bool & active, std::string & n, bool statusshow
+    bussbyte bus, bool & active, std::string & n, bool shorten
 ) const
 {
     const inputslist & ipm { input_port_map() };
-    bool unavailable { false };
+
+    /*
+     * bool unavailable { false };
+     */
+
     std::string name;
     std::string alias;
     if (ipm.active())                   /* Should we do this in one call?   */
@@ -1264,7 +1268,10 @@ performer::ui_get_input
         name = ipm.get_name(bus);
         alias = ipm.get_alias(bus, rc().port_naming());
         active = ipm.get(bus);              /* input enabled for this bus?  */
-        unavailable = ! ipm.is_available(bus);
+
+        /*
+         * unavailable = ! ipm.is_available(bus);
+         */
     }
     else if (m_master_bus)              /* Should we do this in one call?   */
     {
@@ -1274,13 +1281,15 @@ performer::ui_get_input
     }
     if (! alias.empty())
     {
+        if (shorten)
+        {
+            tokenization tokens { tokenize(name) };
+            name = tokens[0];
+        }
         name += " '";
         name += alias;
         name += "'";
     }
-    if (unavailable && statusshow)
-        name += " (unavailable)";
-
     n = name;
     return ! name.empty();
 }
@@ -1503,16 +1512,23 @@ bool
 performer::ui_get_clock
 (
     bussbyte bus, e_clock & e,
-    std::string & n, bool statusshow
+    std::string & n, bool shorten
 ) const
 {
     const clockslist & opm { output_port_map() };
-    bool unavailable { false };
+
+    /*
+     * bool unavailable { false };
+     */
+
     std::string name;
     std::string alias;
     if (opm.active())                   /* Should we do this in one call?   */
     {
-        unavailable = ! opm.is_available(bus);
+        /*
+         * unavailable = ! opm.is_available(bus);
+         */
+
         name = opm.get_name(bus);
         alias = opm.get_alias(bus, rc().port_naming());
         e = opm.get(bus);               /* type of clocking for this bus    */
@@ -1525,13 +1541,15 @@ performer::ui_get_clock
     }
     if (! alias.empty())
     {
+        if (shorten)
+        {
+            tokenization tokens { tokenize(name) };
+            name = tokens[0];
+        }
         name += " '";
         name += alias;
         name += "'";
     }
-    if (unavailable && statusshow)          /* e == e_clock::unavailable    */
-        name += " (unavailable)";
-
     n = name;
     return ! name.empty();
 }
@@ -1553,7 +1571,7 @@ performer::true_output_bus (bussbyte nominalbuss) const
         {
             e_clock clockvalue;                     /* not used here        */
             std::string busname;                    /* this is what we want */
-            (void) ui_get_clock(nominalbuss, clockvalue, busname, false);
+            (void) ui_get_clock(nominalbuss, clockvalue, busname);
             if (busname.empty())
                 busname = "<unnamed>";
 

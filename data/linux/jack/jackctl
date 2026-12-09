@@ -8,7 +8,7 @@
 # \library        Any project
 # \author         Chris Ahlstrom
 # \date           2022-09-25
-# \update         2026-01-10
+# \update         2026-12-07
 # \version        $Revision$
 # \license        $XPC_SUITE_GPL_LICENSE$
 #
@@ -100,33 +100,39 @@ JCTL_PULSEAUDIO_FIX="pactl set-card-profile alsa_card.usb-Burr-Brown_from_TI_USB
 if [ "$1" == "--help" ] || [ "$1" == "help" ] ; then
 
    cat << E_O_F
-Usage v. 2026-01-10
+Usage v. 2026-12-07
 
-   jackctl [ --start ] [ options ] Start jack/apps with the usual parameters
+   jackctl [ --start ] [ options ] Start jack/apps with the usual parameters.
 
 Options:
 
+   --start     Start the JACK server. Sets the operation to "start"/
+   --stop      Stop the JACK server. Does not apply to --session.
+   --kill      Stop the JACK server and exit jackdbus.
+   --custom    Start or stop a stock setup. Requires editing this
+               script.
+   --a2j       Also use a2jmidid. It's options used are --export-hw and
+               -u. The latter avoids "[0]" in port names on some systems.
+   --session   Also start the $JCTL_SESSMGR session manager with options
+               $JCTL_SESSOPT.
+               The --start option is assumed.
+   --agordejo  Run the agordejo session manager. --start is assumed.
+   --ray       Run the raysession session manager. --start is assumed.
    --simple    Run jackd via a command-line. Edit JCTL_SIMPLE in this
     -s         script to suit. The command-line here is:
 
-   $JCTL_SIMPLE
+   "$JCTL_SIMPLE"
 
                Add --a2j if hard-ware devices are not shown. Make sure
                the desired devices are not locked by pulseaudio. Use the
                option --pafix
 
    --list      List the drivers and the ALSA/JACK parameters. [Default]
-   --start     Start the JACK server.
     -st
    --stop      Stop the JACK server. Does not apply to --session.
-   --kill      Stop the JACK server and exit jackdbus.
-    -k
    --session   Also start the $JCTL_SESSMGR session manager with options
                $JCTL_SESSOPT.
                The --start option is assumed.
-   --agordejo  Run the agordejo session manager. --start is assumed.
-    -ag
-   --ray       Run the raysession session manager. --start is assumed.
    --set       Set the default values, shown here.  Stops, then restarts
                jackdbus. Edit this script to change the defaults:
 
@@ -140,13 +146,8 @@ Options:
    --period F  Change the period of the JACK server, and restart it.
    --nperiod P Change ALSA period (playback latency, 2 or 3).
    --rate R    Change the "sample rate".
-   --a2j       Also start/stop a2jmidid. Options used are --export-hw and
-               -u. The latter is needed to avoid "[0]" in port names on some
-               systems.
    --synth     Start the software synthesizer $JCTL_SYNTHESIZER with option(s)
                $JCTL_SYNTHOPT. Useful for testing without a session manager.
-   --all       Combines --a2j --synth. Use with --start, --stop, but not
-               --session.
    --help      Show this message.
 
 Note that some of these settings can be permanently modified by editing this
@@ -160,6 +161,26 @@ else
    while [ "$1" != "" ] ; do
 
       case "$1" in
+
+         --start | start)
+            JCTL_OPERATION="start"
+            ;;
+
+         --stop | stop)
+            JCTL_OPERATION="stop"
+            ;;
+
+         --kill | kill | k | -k)
+            JCTL_OPERATION="kill"
+            ;;
+
+         --custom)
+            JCTL_A2JMIDID="yes"
+            JCTL_OPERATION="start"
+            JCTL_SESSION="yes"
+            JCTL_SESSMGR="agordejo"
+            JCTL_SESSOPT="--session-root /home/$USER/.local/share/nsm"
+            ;;
 
          --simple | -s | s | simple)
             JCTL_DO_SIMPLE="yes"
@@ -177,18 +198,6 @@ else
             JCTL_OPERATION="setdefaults"
             ;;
 
-         --start | start | st | --st)
-            JCTL_OPERATION="start"
-            ;;
-
-         --stop | stop)
-            JCTL_OPERATION="stop"
-            ;;
-
-         --kill | kill | k | -k)
-            JCTL_OPERATION="kill"
-            ;;
-
          --session | session)
             JCTL_OPERATION="start"
             JCTL_SESSION="yes"
@@ -201,7 +210,7 @@ else
             JCTL_SESSOPT="--session-root /home/$USER/.local/share/ray"
             ;;
 
-         --agordejo | ag | -ag)
+         --agordejo | agordejo)
             JCTL_OPERATION="start"
             JCTL_SESSION="yes"
             JCTL_SESSMGR="agordejo"
@@ -236,13 +245,6 @@ else
          --a2j | a2j)
 
             JCTL_A2JMIDID="yes"
-            ;;
-
-         --all | all)
-
-            JCTL_ALL="yes"
-            JCTL_A2JMIDID="yes"
-            JCTL_SYNTH="yes"
             ;;
 
          *)

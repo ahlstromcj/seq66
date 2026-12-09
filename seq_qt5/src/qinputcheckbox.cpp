@@ -83,9 +83,17 @@ qinputcheckbox::qinputcheckbox (QWidget * parent, performer & p, int bus) :
 void
 qinputcheckbox::setup_ui ()
 {
+    /*
+     * ca 2026-12-08. We pass true to use the port alias if available.
+     */
+
     std::string busname;
     bool inputing;
-    bool gotbussinfo = perf().ui_get_input(bus(), inputing, busname);
+    bool shorten { true };  /* { rc().port_naming() == portname::brief } */
+    bool gotbussinfo
+    {
+        perf().ui_get_input(bus(), inputing, busname, shorten)
+    };
     if (gotbussinfo)
     {
         QString qbname = qt(busname);
