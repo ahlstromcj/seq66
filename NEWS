@@ -1,10 +1,10 @@
 NEWS for Seq66 0.99.29
 Chris Ahlstrom
-2015-07-10 to 2026-12-06
+2015-07-10 to 2026-12-11
 
 # Change Log
 
-## [0.99.29] - 2026-12-06
+## [0.99.29] - 2026-12-11
 
 ### Added
 
@@ -16,6 +16,10 @@ Chris Ahlstrom
     -   Improving the handling and display of track modification.
 -   Event editor.
     -   Added a Time increment/decrement spin-box to the Event Editor.
+-   Documentation.
+    -   Clicking off "Save" for ".rc" causes qseq66.rc to be saved
+        immediately. This is fine, and now documented.
+    -   Beefed up the documentation of NSM.
 
 ### Changed
 
@@ -27,6 +31,9 @@ Chris Ahlstrom
     -   Deleting the macro name in the macro combo-box, and entering
         bytes in "Other's data", allows "ad hoc" macros to be sent
         without the need to create or save them..
+-   Main window.
+    -   The Play button now can toggle to Stop.
+-   Scripts. Update jackctl to default to starting the JACK daemon.
 
 ### Fixed
 
@@ -52,6 +59,8 @@ Chris Ahlstrom
     -   Type mismatch in the string\_to\_unsigned\_long() function.
 -   Command line.
     -   'qseq66 --option' (with no argument) segfaulted. Fixed.
+-   Port-name display. Improved the display and handling of
+    portname::full, portname::pair, and portname::brief.
 
 ### Removed
 

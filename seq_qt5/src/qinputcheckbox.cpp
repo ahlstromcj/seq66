@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-05-20
- * \updates       2026-09-02
+ * \updates       2026-12-10
  * \license       GNU GPLv2 or above
  *
  *  This class is used in the qseditoptions settings-dialog class.
@@ -89,11 +89,8 @@ qinputcheckbox::setup_ui ()
 
     std::string busname;
     bool inputing;
-    bool shorten { true };  /* { rc().port_naming() == portname::brief } */
-    bool gotbussinfo
-    {
-        perf().ui_get_input(bus(), inputing, busname, shorten)
-    };
+    portname p { rc().port_naming() };
+    bool gotbussinfo { perf().ui_get_input(bus(), inputing, busname, p) };
     if (gotbussinfo)
     {
         QString qbname = qt(busname);

@@ -1665,7 +1665,7 @@ rcsettings::port_naming (const std::string & v)
     else if (v == "pair")
         m_port_naming = portname::pair;
     else
-        m_port_naming = portname::brief;
+        m_port_naming = portname::brief;            /* "short" or "brief"   */
 }
 
 std::string

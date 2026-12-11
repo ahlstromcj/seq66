@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2026-07-30
- * \updates       2026-12-08
+ * \updates       2026-12-10
  * \license       GNU GPLv2 or above
  *
  *  The RPN dialog provides a way to enter RPN and NRPN controller events.
@@ -362,7 +362,14 @@ qrpnframe::qrpnframe
              * ca 2026-12-08. Pass true to use the alias, if present.
              */
 
-            if (perf().ui_get_clock(bussbyte(b), ec, busname, true))
+            bool ok
+            {
+                perf().ui_get_clock
+                (
+                    bussbyte(b), ec, busname, portname::brief
+                )
+            };
+            if (ok)
             {
                 ui->combo_box_buss->addItem(qt(busname));
                 if (port_unusable(ec))
@@ -389,7 +396,14 @@ qrpnframe::qrpnframe
                  * ca 2026-12-08. Pass true to use the alias, if present.
                  */
 
-                if (perf().ui_get_clock(bussbyte(b), ec, busname, true))
+                bool ok
+                {
+                    perf().ui_get_clock
+                    (
+                        bussbyte(b), ec, busname, portname::brief
+                    )
+                };
+                if (ok)
                 {
                     if (port_active(ec))
                     {

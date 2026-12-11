@@ -26,7 +26,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-05-19
- * \updates       2026-12-08
+ * \updates       2026-12-10
  * \license       GNU GPLv2 or above
  *
  *  This class represents one line in the Edit Preferences MIDI Clocks tab.
@@ -142,11 +142,8 @@ qclocklayout::setup_ui ()
 
     std::string busname;
     e_clock clocking;
-    bool shorten { true };  /* { rc().port_naming() == portname::brief } */
-    bool gotbussinfo
-    {
-        perf().ui_get_clock(bus(), clocking, busname, shorten)
-    };
+    portname p { rc().port_naming() };
+    bool gotbussinfo { perf().ui_get_clock(bus(), clocking, busname, p) };
     if (gotbussinfo)
     {
         if (busname.length() > c_max_name_length)

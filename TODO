@@ -1,50 +1,8 @@
 TO DO for Seq66 0.99.29
 
 Chris Ahlstrom
-2019-04-13 to 2026-12-08
+2019-04-13 to 2026-12-11
 
-    -   Clicking off "Save" for ".rc" causes qseq66.rc to be saved
-        immediately.
-    -   In JACK, redundant ports (after 'jackctl --start --a2j'):
-
-13      # number of MIDI input (or control) buses
- 0  1   "[0] 0:0 system:midi_capture_1"           # 'Midi Through'
- 1  0   "[1] 0:1 system:midi_capture_2"           # 'Launchpad Mini'
- 2  0   "[2] 0:2 system:midi_capture_3"           # 'MPK mini Play mk3'
- 3  0   "[3] 0:3 system:midi_capture_4"           # 'Q25'
- 4  0   "[4] 0:4 system:midi_capture_5"           # 'USB Midi'
- 5  0   "[5] 0:5 system:midi_capture_6"           # 'nanoKEY2'
- 6  0   "[6] 1:6 PipeWire:midi_playback_1"
-
-        Without --a2j, only the ones above show up.
-
- 7  0   "[7] 2:7 a2j:Midi Through (capture): Midi Through Port-0"
- 8  0   "[8] 2:8 a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1"
- 9  0   "[9] 2:9 a2j:MPK mini Play mk3 (capture): MPK mini Play mk3 MIDI 1"
-10  0   "[10] 2:10 a2j:Q25 (capture): Q25 MIDI 1"
-11  0   "[11] 2:11 a2j:USB Midi (capture): USB Midi MIDI 1"
-12  0   "[12] 2:12 a2j:nanoKEY2 (capture): nanoKEY2 _ CTRL"
-
-13      # number of MIDI clocks (output/display buses)
- 0  0   "[0] 0:0 system:midi_playback_1"          # 'Midi Through'
- 1  0   "[1] 0:1 system:midi_playback_2"          # 'Launchpad Mini'
- 2  0   "[2] 0:2 system:midi_playback_3"          # 'MPK mini Play mk3'
- 3  0   "[3] 0:3 system:midi_playback_4"          # 'Q25'
- 4  0   "[4] 0:4 system:midi_playback_5"          # 'USB Midi'
- 5  0   "[5] 0:5 system:midi_playback_6"          # 'nanoKEY2'
- 6  0   "[6] 1:6 PipeWire:midi_capture_1"
-
-        Without --a2j, only the ones above show up.
-
- 7  0   "[7] 2:7 a2j:Midi Through (playback): Midi Through Port-0"
- 8  0   "[8] 2:8 a2j:Launchpad Mini (playback): Launchpad Mini MIDI 1"
- 9  0   "[9] 2:9 a2j:MPK mini Play mk3 (playback): MPK mini Play mk3 MIDI 1"
-10  0   "[10] 2:10 a2j:Q25 (playback): Q25 MIDI 1"
-11  0   "[11] 2:11 a2j:USB Midi (playback): USB Midi MIDI 1"
-12  0   "[12] 2:12 a2j:nanoKEY2 (playback): nanoKEY2 _ CTRL"
-
-    -   qrpnframe, we can replace rpn_select_xxx with
-        rpn::parameter values.
     -   Revisit metronome and count-in testing re issue #147.
     -   SysEx.
         -   Now works for ALSA, next check JACK.
@@ -65,6 +23,23 @@ Chris Ahlstrom
     -   #150 NSM issue
         -   SIGTERM should either automatically save the MIDI
             file, or discard it. Without a prompt, when in nsm.
+    -   qrpnframe, we can replace rpn_select_xxx with
+        rpn::parameter values.
+
+NSM:
+
+    -   Seq66 may be delaying responding/announcing to NSM.
+    -   When creating a session, make sure playlist is copied if active.
+    -   How to keep Seq66 up-to-date when ports are added back in a
+        session.
+    -   Should NSM really require JACK?
+    -   Make the NSM start-up prompt time configurable or dependent on
+        the number of words. (???)
+    -   We may need to disable Ctrl-C or "X" under NSM.
+    -   After creation of a session (followed by closing it), opening
+        it up shows the GUI right away.
+    -   See the ongoing nsmd66 and nsm66 projects.
+    -   See the Recording items below (*).
 
 Back burner:
 
@@ -110,18 +85,6 @@ Back burner:
         -   Check for Clang and add -W-no-c++26-extensions.
         -   For GNU add -W-no-sfinae-incomplete.
     -   MIDNAM? Incorporate the xml66 and midiname projects if practical.
-
-NSM:
-
-    -   Seq66 may be delaying responding/announcing to NSM.
-    -   When creating a session, make sure playlist is copied if active.
-    -   How to keep Seq66 up-to-date when ports are added back in a
-        session.
-    -   Should NSM really require JACK?
-    -   See the Recording items below (*).
-    -   Make the NSM start-up prompt time configurable or dependent on
-        the number of words.
-    -   See the ongoing nsmd66 and nsm66 projects.
 
 Backlog:
 

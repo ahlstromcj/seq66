@@ -8,7 +8,7 @@
 # \library        Any project
 # \author         Chris Ahlstrom
 # \date           2022-09-25
-# \update         2026-12-07
+# \update         2026-12-10
 # \version        $Revision$
 # \license        $XPC_SUITE_GPL_LICENSE$
 #
@@ -84,7 +84,7 @@ JCTL_DO_SIMPLE="no"
 JCTL_DEVICE="hw:CODEC"  # see "cat /proc/asound/cards"
 JCTL_DRIVER="alsa"
 JCTL_LATENCY="2"
-JCTL_OPERATION="list"
+JCTL_OPERATION="start"  # JCTL_OPERATION="list"
 JCTL_PERIOD="128"
 JCTL_RATE="48000"
 JCTL_SESSION="no"
@@ -100,19 +100,21 @@ JCTL_PULSEAUDIO_FIX="pactl set-card-profile alsa_card.usb-Burr-Brown_from_TI_USB
 if [ "$1" == "--help" ] || [ "$1" == "help" ] ; then
 
    cat << E_O_F
-Usage v. 2026-12-07
+Usage v. 2026-12-10
 
    jackctl [ --start ] [ options ] Start jack/apps with the usual parameters.
 
 Options:
 
-   --start     Start the JACK server. Sets the operation to "start"/
+   --start     Start the JACK server. Sets the operation to "start" [Default]
    --stop      Stop the JACK server. Does not apply to --session.
    --kill      Stop the JACK server and exit jackdbus.
    --custom    Start or stop a stock setup. Requires editing this
                script.
    --a2j       Also use a2jmidid. It's options used are --export-hw and
                -u. The latter avoids "[0]" in port names on some systems.
+               Note: in recent versions of JACK this option is not needed,
+               and might result in two ports shown for each MIDI port.
    --session   Also start the $JCTL_SESSMGR session manager with options
                $JCTL_SESSOPT.
                The --start option is assumed.
@@ -127,7 +129,7 @@ Options:
                the desired devices are not locked by pulseaudio. Use the
                option --pafix
 
-   --list      List the drivers and the ALSA/JACK parameters. [Default]
+   --list      List the drivers and the ALSA/JACK parameters.
     -st
    --stop      Stop the JACK server. Does not apply to --session.
    --session   Also start the $JCTL_SESSMGR session manager with options

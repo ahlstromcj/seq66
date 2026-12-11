@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2015-07-24
- * \updates       2026-09-27
+ * \updates       2026-12-11
  * \license       GNU GPLv2 or above
  *
  *  For a quick guide to the MIDI format, see, for example:
@@ -3666,7 +3666,7 @@ midifile::set_error_dump (const std::string & msg)
          *  temp, sizeof temp, "0x%02x at 0x%zx/0x%zx",
          *  unsigned(m_data[m_pos]), m_pos, m_file_size
          */
-        temp, sizeof temp, "at 0x%zx/0x%zx", m_pos, m_file_size
+        temp, sizeof temp, "at 0x%zx of 0x%zx bytes", m_pos, m_file_size
     );
     std::string result = msg;
     result += ": ";

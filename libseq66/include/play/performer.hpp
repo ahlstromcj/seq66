@@ -28,7 +28,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-11-13
- * \updates       2026-12-08
+ * \updates       2026-12-10
  * \license       GNU GPLv2 or above
  *
  *  The main player!  Coordinates sets, patterns, mutes, playlists, you name
@@ -2921,14 +2921,14 @@ public:
     (
         bussbyte bus,
         bool & active, std::string & n,
-        bool shorten = false
+        portname style = portname::pair     /* bool shorten = false */
     ) const;
     bool ui_set_clock (bussbyte bus, e_clock clocktype);
     bool ui_get_clock
     (
         bussbyte bus,
         e_clock & e, std::string & n,
-        bool shorten = false
+        portname style = portname::pair     /* bool shorten = false */
     ) const;
     bool port_maps_active () const;
 

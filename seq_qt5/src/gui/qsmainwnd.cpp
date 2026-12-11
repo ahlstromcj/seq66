@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-01-01
- * \updates       2026-12-08
+ * \updates       2026-12-10
  * \license       GNU GPLv2 or above
  *
  *  The main window is known as the "Patterns window" or "Patterns panel".  It
@@ -349,7 +349,14 @@ qsmainwnd::qsmainwnd
              * ca 2026-12-08. Pass true to use the alias, if present.
              */
 
-            if (cb_perf().ui_get_clock(bussbyte(b), ec, busname, true))
+            bool ok
+            {
+                cb_perf().ui_get_clock
+                (
+                    bussbyte(b), ec, busname, portname::brief
+                )
+            };
+            if (ok)
             {
                 ui->cmb_global_bus->addItem(qt(busname));
                 if (port_unusable(ec))

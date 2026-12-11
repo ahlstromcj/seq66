@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom and others
  * \date          2018-11-12
- * \updates       2026-12-08
+ * \updates       2026-12-11
  * \license       GNU GPLv2 or above
  *
  *  Also read the comments in the Seq64 version of this module, perform.
@@ -1231,6 +1231,8 @@ performer::true_input_bus (bussbyte nominalbuss) const
  *  Gets the status of the is bus from the input port-map or, if the map is
  *  not active, from the master bus.
  *
+ *  See ui_get_clock() for explanations.
+ *
  * \param bus
  *      The index number for the bus entry to be retrieved.
  *
@@ -1252,7 +1254,9 @@ performer::true_input_bus (bussbyte nominalbuss) const
 bool
 performer::ui_get_input
 (
-    bussbyte bus, bool & active, std::string & n, bool shorten
+    bussbyte bus, bool & active,
+    std::string & n,
+    portname style  // bool shorten
 ) const
 {
     const inputslist & ipm { input_port_map() };
@@ -1279,16 +1283,44 @@ performer::ui_get_input
         alias = m_master_bus->get_midi_alias(bus, midibase::io::input);
         active = m_master_bus->get_input(bus);
     }
-    if (! alias.empty())
+
+    /*
+     * No matter the style, we need at least a buss number.
+     */
+
+    std::string busno { "[" + std::to_string(int(bus)) + "] " };
+    if (alias.empty())
     {
-        if (shorten)
+        if (style != portname::full)
         {
-            tokenization tokens { tokenize(name) };
-            name = tokens[0];
+            busno += name;
+            name = busno;
         }
-        name += " '";
-        name += alias;
-        name += "'";
+    }
+    else
+    {
+        tokenization tokens { tokenize(name) };
+        switch (style)
+        {
+        case portname::full:                            /* "long"           */
+
+            name += " '" + alias + "'";
+            break;
+
+        case portname::pair:                            /* "client:port"    */
+
+            busno += " " + tokens[0];
+            name = busno;
+            name += " '" + alias + "'";
+            break;
+
+        case portname::brief:                           /* "short"          */
+        default:
+
+            name = busno;
+            name += " '" + alias + "'";
+            break;
+        }
     }
     n = name;
     return ! name.empty();
@@ -1512,7 +1544,8 @@ bool
 performer::ui_get_clock
 (
     bussbyte bus, e_clock & e,
-    std::string & n, bool shorten
+    std::string & n,
+    portname style  // bool shorten
 ) const
 {
     const clockslist & opm { output_port_map() };
@@ -1539,16 +1572,75 @@ performer::ui_get_clock
         alias = m_master_bus->get_midi_alias(bus, midibase::io::output);
         e = m_master_bus->get_clock(bus);
     }
-    if (! alias.empty())
+
+    /*
+     * No matter the style, we need at least a buss number.
+     */
+
+    std::string busno { "[" + std::to_string(int(bus)) + "] " };
+    if (alias.empty())                  /* true under ALSA & sometimes JACK */
     {
-        if (shorten)
+#if defined SEQ66_PLATFORM_DEBUG_TMI
+        printf("Name: '%s'\n", name.c_str());
+
+        /*
+         * Long:  '[1] 20:0 nanoKEY2 _ CTRL'
+         * Pair:  '20:0 nanoKEY2 _ CTRL'
+         * Brief: 'nanoKEY2 _ CTRL'
+         */
+#endif
+        if (style != portname::full)
         {
-            tokenization tokens { tokenize(name) };
-            name = tokens[0];
+            busno += name;
+            name = busno;
         }
-        name += " '";
-        name += alias;
-        name += "'";
+    }
+    else                                /* alias set by JACK                */
+    {
+
+#if defined SEQ66_PLATFORM_DEBUG_TMI
+
+        /*
+         * For all settings under JACK, these values are the same:
+         *
+         *      Alias: 'nanoKEY2'; Spec: '[1] 'nanoKEY2''
+         */
+
+        printf
+        (
+            "Name: '%s'; Alias: '%s'; Spec: '%s'\n",
+            name.c_str(), alias.c_str(), portspec.c_str()
+        );
+#endif
+
+        tokenization tokens { tokenize(name) };
+        switch (style)
+        {
+        case portname::full:                            /* "long"           */
+
+            // Name: '[1] 0:1 system:midi_playback_2';
+
+            name += " '" + alias + "'";
+            break;
+
+        case portname::pair:                            /* "client:port"    */
+
+            // Name: '0:1 system:midi_playback_2';
+
+            busno += " " + tokens[0];
+            name = busno;
+            name += " '" + alias + "'";
+            break;
+
+        case portname::brief:                           /* "short"          */
+        default:
+
+            // Name: 'system:midi_playback_2'; Remove the name
+
+            name = busno;
+            name += " '" + alias + "'";
+            break;
+        }
     }
     n = name;
     return ! name.empty();
@@ -5939,7 +6031,15 @@ void
 performer::auto_play ()
 {
     bool isplaying = false;
-    if (! is_running())
+    if (is_running())
+    {
+        /*
+         * ca 2026-12-11.
+         */
+
+        stop_playing(true);
+    }
+    else
     {
         if (rc().metro_settings().count_in_active())
         {

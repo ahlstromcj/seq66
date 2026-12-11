@@ -6,7 +6,7 @@
 % \library     Documents
 % \author      Chris Ahlstrom
 % \date        2015-08-31
-% \update      2026-10-15
+% \update      2026-12-11
 % \version     $Revision$
 % \license     $XPC_GPL_LICENSE$
 %
@@ -591,6 +591,7 @@
       \item Load most-recent file (startup).
       \item Show full path of recent files.
       \item Long port/buss names.
+      \item Client:port buss names. (Recommended).
       \item Lock main window.
       \item Swap grid coordinates.
       \item Bold grid slot font/box.
@@ -598,7 +599,6 @@
       \item Suppress startup error messages.
       \item Double click for pattern editor.
       \item Global background/scale/key.
-      \item Client:port buss names.
       \item Tweak color for dark theme.
       \item Elliptical progress box.
       \item Follow progress by default.
@@ -630,6 +630,23 @@
    Controls how much port information is shown in the clocks and input
    listings.  For the "portmidi" (e.g. \textsl{Windows})
    implementation, keep this option checked.
+   This option and the next are mutually exclusive.
+
+   \itempar{Client:port buss names}{buss!naming}
+   \index{bus!naming}
+   If checked the MIDI engine's "client:port" numbers are shown in the port
+   listings.
+   Most useful with ALSA and JACK.
+   For JACK, if an alias exists, then the port number and that alias
+   are what is shown.
+   This option and the above are mutually exclusive, but this option
+   is recommended.
+   If in JACK and neither option is checked, in recent versions
+   of JACK, the name is very long, such as
+   \textsl{system:midi\-playback\_1 'Midi Through'}.
+
+   One other note: if using a recent version of JACK and a2jmidid
+   at the same time, each port is shown twice.
 
    \itempar{Lock Main Window}{main window!lock}
    This item makes the window non-resizable after startup.
@@ -688,12 +705,6 @@
    \index{global pattern setting!scale}
    If set, setting the background sequence, scale to show, or the key of the
    track will apply to all pattern windows that are opened.
-
-   \itempar{Client:port buss names}{buss!naming}
-   \index{bus!naming}
-   If checked the MIDI engine's "client:port" numbers are shown in the port
-   listings.
-   Most useful with ALSA.
 
    \itempar{Tweak Color for Dark Theme}{theme!dark}
    In dark themes, some interface items might be difficult to see.
@@ -1245,6 +1256,8 @@
    \textbf{JACK Session} provides a location for file and a record of
    applications and connections, but otherwise lets the user mess things up.
    It is provided because some people still use it.
+   It is disabled in the build by default.
+   To enable it, use the build option \texttt{--jack-session} option.
    For more information about session management, see
    \sectionref{sec:sessions}.
 
@@ -1260,6 +1273,10 @@
    shows the status of the configuration files.
    (See \sectionref{subsec:configuration_rc}).
    The 'rc' and 'usr' files are always active.
+   Normally, the 'rc' is always marked for saving at exit, but this
+   can be disabled.
+   If a configuration item is changed, then the appropriate
+   configuration file is marked for saving.
 
 %  The 'usr' file should also be active, but one can disable it, which is
 %  currently an \textsl{experimental} and \textsl{untested} option.
