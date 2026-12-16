@@ -6,7 +6,7 @@
 % \library     Documents
 % \author      Chris Ahlstrom
 % \date        2026-12-07
-% \update      2026-12-07
+% \update      2026-12-16
 % \version     $Revision$
 % \license     $XPC_GPL_LICENSE$
 %
@@ -24,6 +24,7 @@
 \input{tex/docs-structure}             % specifies document structure and layout
 
 \usepackage{fancyhdr}
+\usepackage{tcolorbox}                 % EXPERIMENTAL
 \pagestyle{fancy}
 \fancyhead{}
 \fancyfoot{}
@@ -39,7 +40,7 @@
 
 \begin{document}
 
-\title{Seq66 v. 0.99.29+ \\ Session Management with the NSM Protocol}
+\title{Seq66 v. 0.99.29+ \\ Tutorial: Session Management with NSM}
 \author{Chris Ahlstrom \\
    (\texttt{ahlstromcj@gmail.com})}
 \date{\today}
@@ -74,82 +75,126 @@
 %     \item \url{https://ahlstromcj/github.io/docs/seq66/akai-mpk-mini-play-learn.pdf}
    \end{itemize}
 
-\subsection{Background}
-\label{subsec:background}
+%  See \sectionref{subsec:sessions_nsm} for more introduction
+   See the "NSM" section of the user manual for an introduction
+   to this protocol.
+   Here we concentrate on details.
 
 \subsection{Session Management / NSM}
 \label{subsec:session_mgmt_nsm}
 
    \index{sessions!nsm}
-   The \textsl{Non/New Session Manager} is an API implementation for session
-   management for Linux and JACK Audio/MIDI.
-   \textsl{NSM} clients use a well-defined
-   \index{sessions!OSC}
-   \textsl{OSC} protocol (\cite{osc})
-   to communicate with the session management daemon.
+   The \textsl{Non/New Session Manager} is a API implementation for
+   session management for Linux and the JACK Audio/MIDI.
+   The applications it manages are installed for system-wide
+   usage in \texttt{/usr/bin/} or \texttt{/usr/local/bin}, or
+   other locations set in the \texttt{PATH} environment variable.
 
-   The applications it manages should be installed normally (that is,
-   for system-wide usage, in
-   \texttt{/usr/bin/} or \texttt{/usr/local/bin}).
-   Other locations, if used, must be added to the \texttt{PATH}
-   environment variable.
+   The following is the basic setup for get ready for NSM:
 
-   The following is the recommended setup for get ready for
-   NSM usage:
-
-   \begin{itemize}
-      \item Start JACK. Important!
-         The \texttt{jackctl} script can be used
-         to start (and stop) JACK and to run \textsl{a2jmidid}.
-      \item Set up all of the \textsl{hardware} MIDI input and output ports,
-         including USB MIDI.
-      \item Start the JACK-using software synthesizers.
-      \item Run \textsl{Seq66} stand-alone after installation.
-      \item Set it to use JACK for MIDI (and also for Transport,
-         if desired).
-      \item If the NSM program \textsl{jackpatch} is going to be used
-         for saving and restoring connections, make sure that
-         \textsl{Seq66}'s auto-connect feature is \textsl{disabled}.
-         Another option is to use \textsl{virtual ports} (the "manual" option
-         where the user makes the connections).
+   \begin{enumber}
+      \item Build and install the release version of \texttt{qseq66}.
+         Get familiar with it before trying session management.
+         See \sectionref{subsec:session_mgmt_nsm_first_run_without_nsm}.
+      \item Run \textsl{Seq66} in JACK, no session management.
+         \begin{itemize}
+            \item Use the \texttt{jackctl} script (or other methods)
+               to start JACK and to run
+               \textsl{a2jmidid} if needed.
+               See \sectionref{subsec:session_mgmt_nsm_first_run_in_jack}.
+            \item Note that the JACK MIDI ports are created
+               and determine if \texttt{a2jmidid} is needed.
+            \item Set up all of the \textsl{hardware} MIDI input and
+               output ports, including USB MIDI.
+               Run any desired software synthesizers in JACK mode.
+            \item Run \textsl{Seq66} stand-alone after installation.
+               Either run \texttt{qseq66 -{}-jack} or enable JACK in
+               \textbf{Edit / Preferences / JACK}.
+               Make sure \textsl{Seq66}'s JACK auto-connect
+               option is turned off.
+               Restart \textsl{Seq66}.
+            \item Set up connections between \textsl{Seq66}
+               and the other MIDI ports as desired to verify the
+               setup outside of the session manager.
+         \end{itemize}
+%     \item Make sure that \textsl{Seq66}'s auto-connect feature is
+%        \textsl{disabled}.
+%         Also disable auto-connect, either from the command line
+%        or in the user-interface.
+%     \item Another option is to set up \textsl{virtual ports}
+%        (the "manual" option where the user makes the connections).
+      \item Decide if the NSM program \textsl{jackpatch}, or 
+         \textsl{qjactctl} is going to be used
+         for making, saving, and restoring connections,
+         This decision has implications that will be discussed later.
       \item Run one of the following GUI applications to create a
-         new NSM session: \textsl{agordejo}; \textsl{raysession}; or
-         the legacy NSM application.
-      \item Once the session is running, verify the ports and MIDI
-         settings that have been copied from
-         \textsl{\textasciitilde/.config/seq66} to
-         \textsl{\textasciitilde/.local/share/nsm/sessionname}.
-   \end{itemize}
+         new NSM session:
+         \textsl{nsm-legacy-gui}; \textsl{raysession};
+         \textsl{agordejo}; or \textsl{JASM}.
+      \item Add all of the applications needed to run in the session.
+   \end{enumber}
+
+   That's the outline of what is needed. Now let's go through it.
+
+%     \item Once the session is running, verify the ports and MIDI
+%        settings that have been copied from
+%        \textsl{\textasciitilde/.config/seq66} to
+%        \textsl{\textasciitilde/.local/share/nsm/sessionname}.
 
 \subsubsection{Session Management / NSM / First Run Without NSM}
 \label{subsec:session_mgmt_nsm_first_run_without_nsm}
 
    This section discusses what happens when \textsl{Seq66} is installed, then
    run outside of any session from the console or an application menu.
-   For a discussion where \textsl{Seq66} is run for the first time under
-   \textsl{NSM},
-   see \sectionref{subsec:session_mgmt_nsm_first_run_in_nsm}.
-
-   Generally, after installing \textsl{Seq66}, or when creating a new setup
+   After installing \textsl{Seq66}, or when creating a new setup
    (such as a play-list) it is good to run it normally first, to simplify
    trouble-shooting.
+   Then exit.
    This action creates the configuration files in the default location,
-   \texttt{/home/user/.config/seq66}:
+   \texttt{/home/user/.config/seq66}, where \texttt{user} is one's login
+   name. These lines will not be seen if run from a desktop menu:
 
 \begin{verbatim}
-   $ qseq66 
-   No 'rc' file, will create: qseq66.rc/ctrl/midi/mutes
-   No 'usr' file, will create: /home/user/.config/seq66/qseq66.usr
-   File exists: /home/user/.config/seq66/qseq66.rc
-   Saving initial config files to session directory!
-   Writing 'rc': /home/user/.config/seq66/qseq66.rc
-   Writing 'ctrl': /home/user/.config/seq66/qseq66.ctrl
-   Writing 'mutes': /home/user/.config/seq66/qseq66.mutes
-   Writing 'usr': /home/user/.config/seq66/qseq66.usr
-   . . .
+   $ qseq66
+   [seq66] Cannot read: '/home/user/.config/seq66/qseq66.rc'
+   [seq66] Configuration files: 'qseq66rc,ctrl,midi,mutes,drums,playlist,palette'
+   [seq66] Cannot read: '/home/user/.config/seq66/qseq66.usr'
+   [seq66] Checking for NSM_URL
+   [seq66] Session manager path: /home/user/.config/seq66/
+   [seq66] Config directory: '/home/user/.config/seq66/'
+   [seq66] Rerouting console messages: /home/user/.config/seq66/qseq66.log
+\end{verbatim}
+
+   Try loading MIDI tunes, recording, etc. to get a basic familiarity
+   with \textsl{Seq66}.  After that first run, exit.
+
+   In \texttt{/home/user/.config/seq66/qseq66.log}, near the bottom, find
+   lines like the following:
+
+\begin{verbatim}
+   [seq66] Write rc: '/home/user/.config/seq66/qseq66.rc'
+   [seq66] Write usr: '/home/user/.config/seq66/qseq66.usr'
+   [seq66] Write ctrl: '/home/user/.config/seq66/qseq66.ctrl'
+   [seq66] Write mutes: '/home/user/.config/seq66/qseq66.mutes'
+   [seq66] Write playlist: '/home/user/.config/seq66/qseq66.playlist'
+   [seq66] Write drums: '/home/user/.config/seq66/qseq66.drums'
 \end{verbatim}
 
    Then exit \textsl{Seq66} to ensure the configuration files are created.
+
+   \begin{tcolorbox}
+      \textbf{Tip:}
+      The default configuration directory can be changed using certain
+      options. Under NSM, the configuration directory is stored
+      in \texttt{/home/user/.local/share/nsm/} in a sub-directory
+      named after the session.
+   \end{tcolorbox}
+
+
+\begin{comment}
+
+   MOVE TO AN ADVANCED SRECTION OR REFER TO THE MANUAL.
+
    Optionally, in this initial setup,
    one can also create a 'playlist' file and a 'drums' file, or
    copy them from:
@@ -165,21 +210,6 @@
    \end{verbatim}
 
    and modify them appropriately.
-   Another first-time modification to consider is setting up \textsl{Seq66} to
-   use the \textsl{JACK} audio/MIDI subsystem (on \textsl{Linux}).
-   In the 'rc' file, look for the following line:
-
-   \begin{verbatim}
-      [jack-transport]
-      jack-midi = false
-   \end{verbatim}
-
-   And change it to:
-
-   \begin{verbatim}
-      [jack-transport]
-      jack-midi = true
-   \end{verbatim}
 
    Another first-time modification to consider is using virtual ports (option
    \texttt{-{}-manual-ports}) versus the automatic port connections
@@ -213,11 +243,172 @@
    This import used to be automatic, but is too surprising to an unsuspecting
    user.
 
+   MOVE TO AN ADVANCED SRECTION OR REFER TO THE MANUAL.
+
+\end{comment}
+
+\subsubsection{Session Management / NSM / Run in JACK}
+\label{subsec:session_mgmt_nsm_first_run_in_jack}
+
+   Again, in this section, \textsl{Seq66} is not running in a
+   session manager.
+   But now we want to run it in JACK, so we have to first start JACK.
+   There are a few ways to start up JACK, such as using
+   \textsl{QJackCtl}.
+
+   The \textsl{Seq66} project includes a handy shell script,
+   \texttt{data/linux/jack/jackctl}.
+   It is a wrapper for the \texttt{jack\_control}
+   and \texttt{jack\_lsp} command, plus \texttt{a2jmidid}.
+   
+   The basic command to just start JACK (without \texttt{a2jmidid}
+   is simple (given that \texttt{jackctl} is in the \texttt{PATH}):
+
+   \begin{verbatim}
+      $ jackctl
+   \end{verbatim}
+
+   In the console, a good number of ports are then listed.
+   For example, here the MIDI ports of a \textsl{Launchpad Mini}
+   device with a recent version of JACK:
+
+   \begin{verbatim}
+      system:midi_capture_6
+         alsa_pcm:Launchpad-Mini/midi_playback_1
+         Launchpad-Mini:midi/playback_1
+      system:midi_playback_6
+         alsa_pcm:Launchpad-Mini/midi_capture_1
+         Launchpad-Mini:midi/capture_1
+   \end{verbatim}
+
+   There are two points to notice.
+   First, the main port name is uninformative, but includes aliases
+   that are more revealing.
+   Second, the latest JACK includes the functionality of
+   \texttt{a2jmidid}, so it is not needed here.
+   \texttt{Seq66} extracts the simple device name from these lines.
+
+   A first-time modification needed for JACK is setting up \textsl{Seq66} to
+   use the \textsl{JACK} audio/MIDI subsystem (on \textsl{Linux}).
+   JACK usage can be set in the user-interface using
+   \textbf{Edit / Preferences / JACK}.
+
+   The command-line way to set up JACK support is simple:
+
+   \begin{verbatim}
+      $ qseq66 --jack --no-jack-connect
+   \end{verbatim}
+
+   The status of using JACK is saved in the 'rc' file noted in the previous
+   section.
+   That file can be directly edited (when \textsl{Seq66} is not running.
+   In the 'rc' file, look for the following line:
+
+   \begin{verbatim}
+      [jack-transport]
+      jack-midi = false
+      jack-auto-connect = false
+   \end{verbatim}
+
+   And change it to:
+
+   \begin{verbatim}
+      [jack-transport]
+      jack-midi = true
+      jack-auto-connect = false
+   \end{verbatim}
+
+   The port/device names are stored in the 'rc' file and
+   include the port-mapping
+   feature that allows name lookup. Here are the samples relevant to
+   the \textsl{Launchpad Mini}, with extraneous lines removed:
+
+   \begin{verbatim}
+      [midi-input]
+       5  0   "[5] 0:5 system:midi_capture_6"  # 'Launchpad Mini'
+
+      [midi-input-map]
+       5  0   "Launchpad Mini"
+   \end{verbatim}
+
+   \begin{verbatim}
+      [midi-clock]
+       5  0   "[5] 0:5 system:midi_playback_6" # 'Launchpad Mini'
+
+      [midi-clock-map]
+       5  0   "Launchpad Mini"
+   \end{verbatim}
+
+   The number 5 is the ordinal port number, 0 means "disabled" for the
+   input ports, and 0 means "no clocking, but enabled" for the output ports.
+
+   One should set each port appropriately in \textbf{Edit / Preferences},
+   and make sure that JACK is enabled and auto-connect is disabled.
+
+   Lastly, it is good to set up the connections manually in an
+   application such as \textsl{QjackCtl}, \textsl{RaySession},
+   etc.
+
+   \begin{tcolorbox}
+      \textbf{Warning:}
+      If using \textsl{QjackCtl},
+      it will not show JACK MIDI ports
+      for devices connected via USB.
+      In that case, \texttt{a2jmidid} is needed.
+      One can use the \texttt{jackctl} script.
+
+   \begin{verbatim}
+      $ jackctl --kill
+      $ jackctl --start --a2j
+   \end{verbatim}
+   \end{tcolorbox}
+
 \subsubsection{Session Management / NSM / Run in NSM}
 \label{subsec:session_mgmt_nsm_first_run_in_nsm}
 
+   Let's start from scratch, using the \texttt{nsm-legacy-gui} from
+   the command-line. We assume \texttt{a2jmidi} is needed, so we
+   run
+
+   \begin{verbatim}
+      $ jackctl --start --a2j
+   \end{verbatim}
+
+   On this computer, it lists all the ports, as we've seen before.
+   However, after that it shows \textsl{additional} ports created
+   by \texttt{a2jmidid}. When we run \texttt{qseq66 -{}-jack},
+   we see duplicate ports, as shown for the "clock"
+   tab in the following figure.
+   Note the vertical scroll bar indicating there are more
+   ports not shown.
+   The "input" tab has a similar duplication.
+
+\begin{figure}[H]
+   \centering 
+   \includegraphics[scale=0.50]{nsm/duplicate-ports.png}
+   \caption*{Duplicate Ports with a2jmidid}
+\end{figure}
+
+   \begin{verbatim}
+      $ jackctl --kill --a2j
+      $ jackctl --start
+      $ qseq66 --jack
+   \end{verbatim}
+
+   \begin{tcolorbox}
+      \textbf{Tip:}
+      One also click the \textbf{Use MIDI I/O Port Maps} check-box
+      and the \textbf{Recreate!} button, followed by the
+      \textbf{Restart Seq66!} button and verify that all is as
+      expected.
+   \end{tcolorbox}
+
+% xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
    Note: When \textsl{Seq66} is run in \textsl{NSM} for the first time,
-   a stock default configuration is saved when
+   a stock default configuration is saved,
+   in \texttt{/home/user/.local/share/nsm/$<$sessioname$>$}
+   when
    \textsl{Seq66} exits.
    This is different from earlier behavior, where the home configuration was
    imported automatically.
@@ -398,7 +589,6 @@
 
    Not (yet) shown in the figure are the \textbf{Project Configuration}
    options for import and export.
-   (See \sectionref{subsec:menu_file}.)
 
    This has been changed; the \textbf{Quit} menu entry becomes
    \textbf{Hide}, as per the NSM protocol.
@@ -462,8 +652,7 @@
    At some point we would like to present a small tutorial showing a session
    under \textsl{JACK}.
    Also note that NSM can invoke or kill applications via
-   \textsl{signals}, as explained in 
-   \sectionref{subsec:session_mgmt_signals}.
+   \textsl{signals}, as explained in the user manual.
 
 \subsubsection{Session Management / NSM / Run with Remote NSM}
 \label{subsec:session_mgmt_nsm_before_using_nsm}
@@ -502,6 +691,8 @@
    Note that \texttt{qseq66} can still be run outside of a
    session manager.  It will detect the absense of the session manager and run
    normally.
+
+% FIXME
 
    Note that there are many implementations of NSM clients:
    \textsl{Agordejo} \cite{agordejo},

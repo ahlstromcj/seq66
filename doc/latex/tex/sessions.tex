@@ -234,8 +234,15 @@ qseq66 --jack --jack-slave --jack-session-uuid 84670 --home ${SESSION_DIR}
 \label{subsec:sessions_nsm}
 
    \index{sessions!nsm}
-   The \textsl{Non Session Manager} is an API implementation for session
-   management for Linux audio/MIDI.
+   The \textsl{Non Session Manager} is a strict API
+   implementation for session management for Linux audio/MIDI.
+   It can also be used with ALSA MIDI and other systems if
+   a connection application similar to \texttt{jackpatch}.
+   However, applications like
+   \texttt{Agordejo} (\cite{agordejo}) and
+   \texttt{RaySession} (\cite{raysession})
+   complain if JACK is not running.
+
    \textsl{NSM} clients use a well-defined
    \index{sessions!OSC}
    \textsl{OSC} protocol (\cite{osc})

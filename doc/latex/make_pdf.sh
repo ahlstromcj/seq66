@@ -8,7 +8,7 @@
 # \library    	seq66
 # \author     	Chris Ahlstrom
 # \date       	2026-05-05
-# \update     	2026-09-07
+# \update     	2026-12-16
 # \version    	$Revision$
 # \license    	$XPC_SUITE_GPL_LICENSE$
 #
@@ -32,42 +32,107 @@ BUILDDIR="../../build"
 LATEXDIR="$BUILDDIR/latex"
 PDFDIR="seq66/build/latex"
 DOCDIR="../../data/share/doc"
-PDFBASENAME="seq66-user-manual"
+PDFMANUALNAME="seq66-user-manual"
 PDFLEARNNAME="seq66-akai-mpk-mini-learn"
+PDFNSMNAME="seq66-nsm-sessions"
+DOMANUAL="yes"
+DOLEARN="yes"
+DONSM="yes"
+COPYTODOCDIR=1
 export openout_any="a"
 
 if test "$1" = "--help" ; then
 
 cat << E_O_F
 
-Usage: ./make_pdf.sh
+Version: 2026-12-16
+
+Usage: ./make_pdf.sh [ --no-copy ] [ --manual | --learn | --nsm ]
 
    Run that command from the seq66/doc/latex directory. The warnings are
-   found in build/latex-warnings.log.  The PDF is found in
-   $LATEXDIR.  The work.sh --clean command removes everything in
+   found in build/latex-warnings.log. The PDFs are found in
+   $LATEXDIR. If --no-copy is not specified, then the PDFs are
+   copied to data/share/doc for git check-in.
+
+   The other options cause only one PDF to be created, and --no-copy is
+   implied.
+
+   The work.sh --clean command removes everything in
    $BUILDDIR.
-
-Version: 2026-09-07
-
 E_O_F
 
    exit 0
 
 else
 
+   if test "$1" = "" ; then
+      echo " "
+   else
+      if test "$1" = "--no-copy" ; then
+         echo "Copying to data/share/doc disabled..."
+         COPYTODOCDIR=0
+      elif test "$1" = "--manual" ; then
+         DOLEARN="no"
+         DONSM="no"
+         COPYTODOCDIR=0
+      elif test "$1" = "--learn" ; then
+         DOMANUAL="no"
+         DONSM="no"
+         COPYTODOCDIR=0
+      elif test "$1" = "--nsm" ; then
+         DOLEARN="no"
+         DOMANUAL="no"
+         COPYTODOCDIR=0
+      else
+         echo "Unknown option."
+         exit 1
+      fi
+   fi
    echo "Creating $LATEXDIR..."
    mkdir --verbose --parents $LATEXDIR
    if test $? = 0 ; then
       echo "Running latexmk, output in $LATEXDIR, log in $BUILDDIR..."
       pwd
-      echo "latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR..."
-      echo "   --pdf tex/$PDFBASENAME > $BUILDDIR/latex-warnings.log"
-      latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR -g --silent \
-         --pdf tex/$PDFBASENAME > $BUILDDIR/latex-warnings.log
 
-      if test $? = 0 ; then
-         latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR -g \
-            --silent --pdf tex/$PDFLEARNNAME >> $BUILDDIR/latex-warnings.log
+      if test "$DOMANUAL" = "yes" ; then
+
+      echo "latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR..."
+      echo "   --pdf tex/$PDFMANUALNAME > $BUILDDIR/latex-warnings.log"
+      latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR -g --silent \
+         --pdf tex/$PDFMANUALNAME > $BUILDDIR/latex-warnings.log
+
+      if test $? != 0 ; then
+         echo "Error in making the $PDFMANUALNAME PDF, aborting."
+         echo "See $PDFDIR/$PDFMANUALNAME.log"
+         exit 1
+      fi
+
+      fi
+
+      if test "$DOLEARN" = "yes" ; then
+
+      latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR -g \
+         --silent --pdf tex/$PDFLEARNNAME >> $BUILDDIR/latex-warnings.log
+
+      if test $? != 0 ; then
+         echo "Error in making the $PDFLEARNNAME PDF, aborting."
+         echo "See $PDFDIR/$PDFMANUALNAME.log"
+         exit 1
+      fi
+
+      fi
+
+      if test "$DONSM" = "yes" ; then
+
+      latexmk --aux-directory=$LATEXDIR --output-directory=$LATEXDIR -g \
+         --silent --pdf tex/$PDFNSMNAME >> $BUILDDIR/latex-warnings.log
+
+      if test $? != 0 ; then
+         echo "Error in making the $PDFNSMNAME PDF, aborting."
+         echo "See $PDFDIR/$PDFNSMNAME.log"
+         exit 1
+      fi
+
       fi
 
 #     if test $? = 0 ; then
@@ -77,10 +142,14 @@ else
 #     fi
 
       if test $? = 0 ; then
-         echo "The PDFs are copied to the data/share/doc directory."
-         cp $LATEXDIR/*.pdf $DOCDIR
-      else
-         echo "PDF builds failed, read $PDFDIR/$PDFBASENAME.log"
+         if test $COPYTODOCDIR = 1 ; then
+            cp $LATEXDIR/*.pdf $DOCDIR
+            if test $? = 0 ; then
+               echo "The PDFs are copied to the data/share/doc directory."
+            else
+               echo "The PDFs copy to data/share/doc failed."
+            fi
+         fi
       fi
    fi
 

@@ -1,9 +1,16 @@
 TO DO for Seq66 0.99.29
 
 Chris Ahlstrom
-2019-04-13 to 2026-12-11
+2019-04-13 to 2026-12-16
 
+    -   JACK.
+        -   Flag a2j ports with a symbol.
+        -   Why is the nanoKey2 clock always coming up disabled?
+    -   work.sh
+        -   Finish basic nsm document build.
+        -   Add a --git-clean command or something similar.
     -   Revisit metronome and count-in testing re issue #147.
+    -   Check how virtual port names work with port-mapping
     -   SysEx.
         -   Now works for ALSA, next check JACK.
         -   Loading contrib/midi/roland-empty.midi yields:
