@@ -4438,14 +4438,23 @@ qseqeditframe64::slot_lfo_frame ()
 void
 qseqeditframe64::slot_rpn_frame ()
 {
-    if (is_nullptr(m_rpn_wnd))
+    if (not_nullptr(m_rpn_wnd))
+    {
+        m_rpn_wnd->show();
+    }
+    else
     {
         m_rpn_wnd = new (std::nothrow) qrpnframe(perf(), track());
         if (not_nullptr(m_rpn_wnd))
             m_rpn_wnd->show();
     }
-    else
-        m_rpn_wnd->show();
+}
+
+void
+qseqeditframe64::hide_rpn_frame ()
+{
+    if (not_nullptr(m_rpn_wnd))
+        m_rpn_wnd->hide();
 }
 
 void

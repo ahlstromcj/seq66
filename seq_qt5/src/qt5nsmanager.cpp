@@ -25,7 +25,7 @@
  * \library       qt5nsmanager application
  * \author        Chris Ahlstrom
  * \date          2020-03-15
- * \updates       2026-09-02
+ * \updates       2026-12-23
  * \license       GNU GPLv2 or above
  *
  *  Duty now for the future! Join the Smart Patrol!
@@ -556,7 +556,15 @@ qt5nsmanager::hide_gui ()
 {
     if (m_window)
     {
-        perf()->hidden(true);          /* turns off show-hide pending flag  */
+        /*
+         * Turn off show-hide pending flag in performer. Then
+         * tell the main window to act as if the main "Seq66"
+         * button was pressed -- close the external windows.
+         * Then hide the main window, and tell NSM about it.
+         */
+
+        perf()->hidden(true);
+        m_window->slot_close_externals();
         m_window->hide();
         send_visibility(false);
     }

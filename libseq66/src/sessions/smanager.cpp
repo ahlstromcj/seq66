@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2020-03-22
- * \updates       2025-07-13
+ * \updates       2026-12-23
  * \license       GNU GPLv2 or above
  *
  *  Note that this module is part of the libseq66 library, not the libsessions
@@ -689,13 +689,17 @@ smanager::close_session (std::string & msg, bool ok)
     bool result = not_nullptr(perf());
     if (result)
     {
-        result = perf()->finish();             /* tear down performer       */
-        perf()->put_settings(rc(), usr());     /* copy latest settings      */
-        if (result)
-            (void) save_session(msg, result);
+        result = perf()->finish();              /* tear down performer       */
+
+        if (usr().in_nsm_session())             /* ca 2026-12-23             */
+        {
+            perf()->put_settings(rc(), usr());  /* copy latest settings      */
+            if (result)
+                (void) save_session(msg, result);
+        }
     }
     result = ok;
-    (void) session_close();                    /* daemonize signals exit   */
+    (void) session_close();                     /* daemonize signals exit   */
     return result;
 }
 
@@ -730,22 +734,30 @@ smanager::save_session (std::string & msg, bool ok)
         {
             if (perf()->modified())         /* i.e. MIDI file is modified   */
             {
-                std::string filename = rc().midi_filename();
-                if (filename.empty())
+                if (usr().in_nsm_session())             /* ca 2026-12-23    */
                 {
-                    /* Don't need this: msg = "MIDI file-name empty"; */
+                    msg.clear();
+                    result = false;
                 }
                 else
                 {
-                    bool is_wrk = file_extension_match(filename, ".wrk");
-                    if (is_wrk)
-                        filename = file_extension_set(filename, ".midi");
+                    std::string filename = rc().midi_filename();
+                    if (filename.empty())
+                    {
+                        /* Don't need this: msg = "MIDI file-name empty"; */
+                    }
+                    else
+                    {
+                        bool is_wrk = file_extension_match(filename, ".wrk");
+                        if (is_wrk)
+                            filename = file_extension_set(filename, ".midi");
 
-                    result = write_midi_file(*perf(), filename, msg);
-                    if (result)
-                        msg = result ? "Saved: " : "Not able to save: " ;
+                        result = write_midi_file(*perf(), filename, msg);
+                        if (result)
+                            msg = result ? "Saved: " : "Not able to save: " ;
 
-                    msg += filename;
+                        msg += filename;
+                    }
                 }
             }
         }
@@ -766,26 +778,33 @@ smanager::save_session (std::string & msg, bool ok)
              * values.
              */
 
-            if (rc().auto_ctrl_save())
+            if (usr().in_nsm_session())
             {
-                std::string mcfname = rc().midi_control_filespec();
-                session_message("Save", "Controls");
-                result = write_midi_control_file(mcfname, rc());
+                session_message("NSM session", "Skipping configuration saves");
             }
-            if (rc().auto_mutes_save())
+            else
             {
-                session_message("Save", "Mutes");
-                result = perf()->save_mutegroups();         // add msg return?
-            }
-            if (rc().auto_playlist_save())
-            {
-                session_message("Save", "Playlist");
-                result = perf()->save_playlist();           // add msg return?
-            }
-            if (rc().auto_drums_save())
-            {
-                session_message("Save", "Note-mapper");
-                result = perf()->save_note_mapper();        // add msg return?
+                if (rc().auto_ctrl_save())
+                {
+                    std::string mcfname = rc().midi_control_filespec();
+                    session_message("Save", "Controls");
+                    result = write_midi_control_file(mcfname, rc());
+                }
+                if (rc().auto_mutes_save())
+                {
+                    session_message("Save", "Mutes");
+                    result = perf()->save_mutegroups();         // add msg return?
+                }
+                if (rc().auto_playlist_save())
+                {
+                    session_message("Save", "Playlist");
+                    result = perf()->save_playlist();           // add msg return?
+                }
+                if (rc().auto_drums_save())
+                {
+                    session_message("Save", "Note-mapper");
+                    result = perf()->save_note_mapper();        // add msg return?
+                }
             }
         }
         else

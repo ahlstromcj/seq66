@@ -1,8 +1,41 @@
 TO DO for Seq66 0.99.29
 
 Chris Ahlstrom
-2019-04-13 to 2026-12-16
+2019-04-13 to 2026-12-24
 
+    -   #150 NSM issue
+        -   SIGTERM should either automatically save the MIDI
+            file, or discard it. Without a prompt, when in nsm.
+            (NSM should have used SIGKILL for the "abort" action,
+            in my opinion. But "close" does what we want.)
+            See NEWS.
+        -   We need an option to export Seq66-format MIDI when in NSM.
+        -   Open windows also need to be treated with the hide/show
+            protocol. The Seq66 hide button does not hide some windows.
+            Status:
+
+            -   Pattern Editor.             HIDES.
+                -   External:           
+                    -   LFO.                HIDES.
+                    -   Pattern Fix.        HIDES.
+                -   Tab:           
+                    *   LFO.                HIDES now.
+                    *   Pattern Fix.        HIDES now.
+                    -   NRPN/Macro Editor.  HIDES now.
+            -   Song Editor.                HIDES.
+            -   NRPN/Macro Editor.
+                *   From main menu.         HIDES now.
+                -   From Pattern Tools.     HIDES.
+            -   External Live Grid.         HIDES.
+            *   Learn.                      HIDES now.
+            *   Preferences.                HIDES now.
+            *   Main menu prompts:          NO HIDE on any of them.
+
+            See qsmainwnd::remove_everything().
+
+        -   Exit issues.
+            -   Dirty configuration.
+            -   Dirty MIDI.
     -   JACK.
         -   Flag a2j ports with a symbol.
         -   Why is the nanoKey2 clock always coming up disabled?
@@ -27,9 +60,6 @@ Chris Ahlstrom
         qpseq66.exe to release/, and make the 7z pack as well.
         Also look into Windows CLI build as well.
     -   Make the Play button toggle to Stop.
-    -   #150 NSM issue
-        -   SIGTERM should either automatically save the MIDI
-            file, or discard it. Without a prompt, when in nsm.
     -   qrpnframe, we can replace rpn_select_xxx with
         rpn::parameter values.
 

@@ -27,7 +27,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-06-15
- * \updates       2026-08-12
+ * \updates       2026-12-24
  * \license       GNU GPLv2 or above
  *
  */
@@ -126,6 +126,7 @@ class qseqeditframe64 final :
     friend class qseqroll;
     friend class qseqtime;
     friend class qstriggereditor;
+    friend class qsmainwnd;
 
     Q_OBJECT
 
@@ -240,6 +241,7 @@ private:
     void set_show_scale_or_chords ();
     void set_filter_painted_notes ();
     void remove_lfo_frame ();
+    void hide_rpn_frame ();
     void remove_patternfix_frame ();
     QIcon * create_menu_image (bool state);
     void set_log_timesig_text (int bpb, int bw);

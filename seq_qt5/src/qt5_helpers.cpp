@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-03-14
- * \updates       2026-09-13
+ * \updates       2026-12-23
  * \license       GNU GPLv2 or above
  *
  *  The items provided externally are:
@@ -355,13 +355,17 @@ qt_prompt_ok
     const std::string & info
 )
 {
-    QMessageBox temp;
-    temp.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-    temp.setText(qt(text));
-    temp.setInformativeText(qt(info));
+    bool result { ! text.empty() };
+    if (result)
+    {
+        QMessageBox temp;
+        temp.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
+        temp.setText(qt(text));
+        temp.setInformativeText(qt(info));
 
-    int choice = temp.exec();
-    bool result = choice == QMessageBox::Ok;
+        int choice { temp.exec() };
+        result = choice == QMessageBox::Ok;
+    }
     return result;
 }
 
@@ -380,13 +384,16 @@ qt_prompt_ok
 void
 qt_info_box (QWidget * self, const std::string & msg)
 {
-    QMessageBox * mbox = new QMessageBox(self);
-    if (not_nullptr(mbox))
+    if (! msg.empty())
     {
-        mbox->setText(qt(msg));
-        mbox->setStandardButtons(QMessageBox::Ok);
-        (void) mbox->exec();
-        delete mbox;
+        QMessageBox * mbox { new QMessageBox(self) };
+        if (not_nullptr(mbox))
+        {
+            mbox->setText(qt(msg));
+            mbox->setStandardButtons(QMessageBox::Ok);
+            (void) mbox->exec();
+            delete mbox;
+        }
     }
 }
 

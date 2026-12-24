@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-01-01
- * \updates       2026-12-10
+ * \updates       2026-12-23
  * \license       GNU GPLv2 or above
  *
  *  The main window is known as the "Patterns window" or "Patterns panel".  It
@@ -1624,8 +1624,18 @@ qsmainwnd::edit_bpm ()
 void
 qsmainwnd::slot_open_edit_prefs ()
 {
-    m_dialog_prefs->show();
-    m_dialog_prefs->sync();
+    if (not_nullptr(m_dialog_prefs))
+    {
+        m_dialog_prefs->show();
+        m_dialog_prefs->sync();
+    }
+}
+
+void
+qsmainwnd::hide_edit_prefs ()
+{
+    if (not_nullptr(m_dialog_prefs))
+        m_dialog_prefs->hide();
 }
 
 void
@@ -4444,14 +4454,23 @@ qsmainwnd::set_song_mute_toggle ()
 void
 qsmainwnd::set_macros ()
 {
-    if (is_nullptr(m_rpn_wnd))
+    if (not_nullptr(m_rpn_wnd))
+    {
+        m_rpn_wnd->show();
+    }
+    else
     {
         m_rpn_wnd = new (std::nothrow) qrpnframe(cb_perf());
         if (not_nullptr(m_rpn_wnd))
             m_rpn_wnd->show();
     }
-    else
-        m_rpn_wnd->show();
+}
+
+void
+qsmainwnd::hide_macros ()
+{
+    if (not_nullptr(m_rpn_wnd))
+        m_rpn_wnd->hide();
 }
 
 void
@@ -4574,6 +4593,13 @@ qsmainwnd::slot_test ()
  *  closes all open external windows (pattern editor, song editor,
  *  and external live grid. Also performs the hide function of
  *  the perfedit button.
+ *
+ *  TODO:
+ *
+ *      The Seq66 hide button does not hide Preferences and
+ *      Learn. Hides pattern editor, song editor, NRPN, LFO,
+ *      Pattern Fix, and external Live Grid. See
+ *      qsmainwnd::remove_everything().
  */
 
 void
@@ -4585,6 +4611,23 @@ qsmainwnd::slot_close_externals()
     {
         if (m_perfedit->isVisible())
             m_perfedit->hide();
+    }
+
+    /*
+     * Related to issue #150 NSM issues.
+     *
+     * ca 2026-12-24. More things to hide. Note that we won't
+     * bother trying to hide File and Help dialogs at this time.
+     */
+
+    hide_macros();
+    hide_midi_learn_frame();
+    hide_edit_prefs();
+    if (not_nullptr(m_edit_frame))
+    {
+        m_edit_frame->remove_lfo_frame();
+        m_edit_frame->remove_patternfix_frame();
+        m_edit_frame->hide_rpn_frame();
     }
 }
 
@@ -4726,6 +4769,13 @@ qsmainwnd::show_midi_learn_frame (automation::category opcat)
         );
         m_midi_learn_frame->show();
     }
+}
+
+void
+qsmainwnd::hide_midi_learn_frame ()
+{
+    if (not_nullptr(m_midi_learn_frame))
+        m_midi_learn_frame->hide();
 }
 
 #endif

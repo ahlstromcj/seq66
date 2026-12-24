@@ -27,7 +27,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-01-01
- * \updates       2026-10-06
+ * \updates       2026-12-24
  * \license       GNU GPLv2 or above
  *
  *  The main window is known as the "Patterns window" or "Patterns panel".  It
@@ -97,6 +97,7 @@ namespace seq66
     class qsbuildinfo;
     class qseditoptions;
     class qseqeditex;
+    class qseqeditframe64;
     class qseqeventframe;
     class qseqframe;
     class qsessionframe;
@@ -206,7 +207,8 @@ protected:
     bool load_into_session (const std::string & selectedfile);
 
 #if SEQ66_MIDI_LEARN_SUPPORT
-    void show_midi_learn_frame (automation::category opcat);
+    void show_midi_learn_frame (automation::category opcat);    /* lambda   */
+    void hide_midi_learn_frame ();
 #endif
 
 protected:                              // performer callbacks
@@ -278,6 +280,8 @@ private:
         return m_beats_per_bar_list;
     }
 
+    void hide_macros ();
+    void hide_edit_prefs ();
     void enable_save (bool flag = true);
     void enable_save_update (bool flag = true);
     void make_perf_frame_in_tab ();
@@ -346,7 +350,12 @@ private:
     qslivegrid * m_live_frame;
     qperfeditex * m_perfedit;
     qperfeditframe64 * m_song_frame64;
-    qseqframe * m_edit_frame;
+
+    /*
+     * qseqframe * m_edit_frame;
+     */
+
+    qseqeditframe64 * m_edit_frame;
     qseqeventframe * m_event_frame;
     qplaylistframe * m_playlist_frame;
     QMessageBox * m_msg_error;              /* QErrorMessage        */

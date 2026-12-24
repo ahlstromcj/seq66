@@ -25,7 +25,7 @@
  * \library       clinsmanager application
  * \author        Chris Ahlstrom
  * \date          2020-08-31
- * \updates       2025-05-20
+ * \updates       2026-12-23
  * \license       GNU GPLv2 or above
  *
  *  This object also works if there is no session manager in the build.  It
@@ -285,7 +285,7 @@ bool
 clinsmanager::close_session (std::string & msg, bool ok)
 {
 #if SEQ66_NSM_SUPPORT
-    if (usr().in_nsm_session())
+    if (usr().in_nsm_session())                         /* ca 2026-12-23    */
     {
         warnprint("Closing NSM session");
         nsm_active(false);                              /* class flag       */

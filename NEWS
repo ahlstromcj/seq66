@@ -1,10 +1,10 @@
 NEWS for Seq66 0.99.29
 Chris Ahlstrom
-2015-07-10 to 2026-12-11
+2015-07-10 to 2026-12-24
 
 # Change Log
 
-## [0.99.29] - 2026-12-11
+## [0.99.29] - 2026-12-24
 
 ### Added
 
@@ -37,6 +37,29 @@ Chris Ahlstrom
 
 ### Fixed
 
+-   #150 NSM issue.
+    -   Exit issues.
+        -   Fixed potential issue of missing the raising of the exit
+            status.
+        -   No longer trying to save the changed configuration and the
+            changed MIDI file upon "Close without Saving".
+        -   Thus no change / saving notification that would hang
+            Seq66, preventing shutdown.
+    -   GUI hiding. This feature is the same as that performed by the
+        main window's *Seq66* button. While most external windows get
+        hidden, the following windows did not, and are now fixed.
+        -   In the main menu:
+            -   MIDI Learn.
+            -   Preferences.
+        -   In the pattern editor *tab*:
+            LFO.
+            Pattern fix.
+            (N)RPN/Macros.
+        *Warning*: the dialogs brought up the File and Help menus
+        are currently not hide-able, either by the Seq66 button
+        or by NSM. Will consider fixing those for the next version.
+        Also note that an un-hide (show) brings back *only* the
+        main window. This seems for the best.
 -   Pattern editor.
     -   Changes now show an asterisk in the external pattern editor
         title bar.

@@ -99,8 +99,7 @@
         </property>
         <property name="toolTip">
          <string>Clicking on the logo will remove all external pattern
-editors and live frames (but not the external song
-editor).</string>
+editors and live frames.</string>
         </property>
         <property name="text">
          <string>Seq66</string>
