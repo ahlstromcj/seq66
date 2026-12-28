@@ -24,7 +24,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2018-01-01
- * \updates       2026-12-23
+ * \updates       2026-12-27
  * \license       GNU GPLv2 or above
  *
  *  The main window is known as the "Patterns window" or "Patterns panel".  It
@@ -1055,6 +1055,9 @@ qsmainwnd::qsmainwnd
     QString midiengine = rc().with_jack_midi() ? "JACK" : "?" ;
     if (rc().with_alsa_midi())
         midiengine = "ALSA";
+
+    if (usr().in_nsm_session())
+        midiengine += " [NSM]";
 
     if (cb_perf().is_jack_master())
         ui->jackTransportButton->setText("Master");

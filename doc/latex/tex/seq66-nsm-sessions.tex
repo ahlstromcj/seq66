@@ -6,7 +6,7 @@
 % \library     Documents
 % \author      Chris Ahlstrom
 % \date        2026-12-07
-% \update      2026-12-22
+% \update      2026-12-28
 % \version     $Revision$
 % \license     $XPC_GPL_LICENSE$
 %
@@ -45,6 +45,7 @@
    (\texttt{ahlstromcj@gmail.com})}
 \date{\today}
 \maketitle
+
 \clearpage                             % moves Contents to next page
 \tableofcontents
 \listoffigures                         % print the list of figures
@@ -65,7 +66,7 @@
 \label{sec:session_mgmt_review_of_nsm_protocol}
 
    \index{sessions!nsm}
-   The \textsl{Non/New Session Manager} provides an API for
+   The \textsl{Non/New Session Manager} provides a strict API for
    session management for Linux and the JACK Audio/MIDI system.
    The applications it manages are installed for system-wide
    usage in \texttt{/usr/bin/} or \texttt{/usr/local/bin}, or
@@ -74,17 +75,16 @@
    An NSM session consists of:
 
    \begin{itemize}
-      \item The NSM user interface creates the NSM daemon
-      (\texttt{nsmd} and provides interface controls to send
-         certain commands to the daemon.
+      \item The NSM user interface, which creates the NSM daemon,
+         \texttt{nsmd} and provides interface controls to send
+         certain commands to the daemon and the applications
+         in the session.
       \item The NSM daemon is a kind of server that mediates between
          the client applications and the NSM user interface,
          receiving status and commands and sending status and commands.
+      \item A set of session clients that communicate via the OSC protocol.
+      \item A session data area and a subdirectory, named the same as the session name.
    \end{itemize}
-
-   a set of clients that communicate
-   with the NSM user-interace, which NSM daemon, a session data area,
-   and a subdirectory, named the same as the session name.
 
    The NSM API uses an Open Sound Control (OSC) based protocol
    to communicate between
@@ -97,38 +97,38 @@
 
    For sake of brevity, we use the symbol
    \texttt{\$SESSIONROOT} for the session area, which is
-   the following directory (as an example on Linux):
+   the following directory (as an example on Linux; "nXYZ" is a random
+   tag created for a given session):
 
    \begin{verbatim}
       ~/.local/share/nsm/MySession/seq66.nXYZ/
    \end{verbatim}
 
-   \textsl{Seq66} stores its NSM configuration in
+   \textsl{Seq66} stores its NSM configuration files (e.g. \texttt{qseq66.rc} in
    \texttt{\$SESSIONROOT/config} and the MIDI files (or tree of
    MIDI files) in \texttt{\$SESSIONROOT/midi}.
 
 \subsection{Session Management / NSM Protocol / Manager}
 \label{subsec:session_mgmt_nsm_protocol_manager}
 
-   NSM provides a default base path that we call
-   \texttt{\$SESSIONROOT}. It can be changed via the following
-   command.
+   NSM provides a default base path, the \texttt{\$SESSIONROOT} noted above.
+   All session data is stored in per-session sub-directories of the
+   session root.
+   It can be changed via the following command.
 
    \begin{verbatim}
       $ non-session-manager -- --session-root path
    \end{verbatim}
 
-   All session data is stored in per-session sub-directories of the
-   session root.
-
    A session can be created using the NSM GUI's \textbf{New Session}
-   button. A session can be opened by clicking the name
-   of the session.
+   button and giving it a name.
+   A session can be opened by clicking the name of the session.
 
    After a session is created or opened, clicking the
    \textbf{Add Client to Session} brings up
    a prompt to type an executable name that can be
    reached via the \texttt{\$PATH}.
+   It should not contain a path, whether relative or absolute.
    A status bar is created for each client.
    It contains buttons to remove the client, resume/stop the
    client, to show/hide the GUI if applicable, to save, and
@@ -137,12 +137,15 @@
 \subsection{Session Management / NSM Protocol / Connecting}
 \label{subsec:session_mgmt_nsm_protocol_connecting}
 
-   \textsl{Seq66} checks for the value of \texttt{NSM\_URL}.
+   \textsl{Seq66} checks for the value of the environment
+   variable \texttt{NSM\_URL}.
    If not found, it opens without session management.
    Otherwise, it sends a "client announce" event that has
    the application name and the executable name.
-   The application name must be the same as the client
-   name passed to \texttt{jack\_client\_open()}.
+   The executable name (\texttt{qseq66} is not the same as the client
+   name (e.g. \texttt{seq66.nXYZ}) that is passed to
+   \texttt{jack\_client\_open()}.
+
    Once the "announce" reply comes back,
    \textsl{Seq66} then registers with JACK.
 
@@ -169,65 +172,27 @@
    unsaved changes, but this is ambiguous, as
    \textsl{Seq66} can save both configuration and the MIDI
    file in an instant.
+   \textsl{Seq66} does not save.
+%  The user should save, if desired, before closing the session.
+   When asked to close, \textsl{Seq66} receives this signal
+   soon after having responded to a "save" message.
    Abort closes the current session without saving,
    so \textsl{Seq66} must follow suit.
 
-   When asked to close, \textsl{Seq66} receives this signal
-   soon after having responded to a "save" message.
+   If \textsl{Seq66} has a bug the prevents it from closing,
+   after 30 seconds, NSM sends a \texttt{SIGKILL}.
 
    It's not clear why NSM expects non-standard behavior
    for the \texttt{SIGTERM} signal.
    To avoid any chance of saving, \texttt{SIGKILL} would
-   be more appropriate.
+   be more appropriate anyway.
 
-\subsection{Session Management / NSM Protocol / File Menu}
-\label{subsec:session_mgmt_nsm_protocol_file_menu}
-
-   Here are the restrictions on the \textbf{File} menu of
-   an NSM-compliant application:
-
-   \begin{itemize}
-      \item \textbf{New}.
-         Can clear or reset the current project (with optional user
-         confirmation).
-         Not allowed: creating new items in a location outside the
-         session are.
-         \textsl{Seq66}:
-         Sets up the creation of a new MIDI file.
-      \item \textbf{Open}.
-         Must be \textsl{disabled}.
-         \textsl{Seq66}:
-         Provides \textbf{Import} menus for configuration, MIDI files,
-         and playlists.
-      \item \textbf{Save}.
-         No change in usage, except that the save destination is
-         not selectable by the user.
-         \textsl{Seq66}:
-         Saves MIDI files in the project location
-         \texttt{\$SESSIONROOT} for the following directory:
-         (Is immediate saving of configuration in the \texttt{config}
-         subdirectory desirable as well?)
-      \item \textbf{Save As}.
-         Must be \textsl{disabled}.
-         \textsl{Seq66}:
-         Provides \textbf{Export} menus for configuration, standard
-         MIDI files, Song conversion, and SMF 0.
-         (We need an option to export Seq66-format MIDI when in NSM).
-      \item \textbf{Close}.
-         Must be \textsl{disabled} unless it disconnects the application
-         from session management.
-         \textsl{Seq66}:
-         Not implemented.
-      \item \textbf{Quit/Exit}.
-         Behaves normally,
-         \textsl{Seq66}:
-         Need to verify. Might work differently if JACK not running.
-   \end{itemize}
+% xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 \section{Session Management / NSM}
 \label{sec:session_mgmt_nsm}
 
-   The following is the basic setup for NSM:
+   The following is the basic process for NSM:
 
    \begin{enumber}
       \item Build and install the release version of \texttt{qseq66}.
@@ -245,17 +210,17 @@
             \item Set up all of the \textsl{hardware} MIDI input and
                output ports, including USB MIDI.
                Run any desired software synthesizers in JACK mode.
-            \item Run \textsl{Seq66} stand-alone after installation.
-               Either run \texttt{qseq66 -{}-jack} or enable JACK in
-               \textbf{Edit / Preferences / JACK}.
-               Make sure \textsl{Seq66}'s JACK auto-connect
+%           \item Run \textsl{Seq66} stand-alone after installation.
+%              Either run \texttt{qseq66 -{}-jack} or enable JACK in
+%              \textbf{Edit / Preferences / JACK}.
+            \item  Make sure \textsl{Seq66}'s JACK auto-connect
                option is turned off.
-               QUESTION! See below.
                Restart \textsl{Seq66}.
             \item Set up connections between \textsl{Seq66}
                and the other MIDI ports as desired to verify the
                setup outside of the session manager.
          \end{itemize}
+%     VERIFY! xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 %     \item Make sure that \textsl{Seq66}'s auto-connect feature is
 %        \textsl{disabled}.
 %         Also disable auto-connect, either from the command line
@@ -292,8 +257,8 @@
 %        \textsl{\textasciitilde/.config/seq66} to
 %        \textsl{\textasciitilde/.local/share/nsm/sessionname}.
 
-\subsection{Session Management / NSM / First Run Without NSM}
-\label{subsec:session_mgmt_nsm_first_run_without_nsm}
+\subsection{Session Management / NSM / First Run Without NSM or JACK}
+\label{subsec:session_mgmt_nsm_first_run_without_nsm_or_jack}
 
    This section discusses what happens when \textsl{Seq66} is installed, then
    run outside of any session from the console or an application menu.
@@ -408,12 +373,10 @@
 
    Again, in this section, \textsl{Seq66} is not running in a
    session manager.
-   But now we want to run it in JACK, so we have to first start JACK.
+   We want to make sure that our JACK setup works.
+   We have to first start JACK.
    There are a few ways to start up JACK, such as using
    \textsl{QJackCtl}.
-
-% xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
    The \textsl{Seq66} project includes a handy shell script,
    \texttt{data/linux/jack/jackctl}.
    It is a wrapper for the \texttt{jack\_control}
@@ -444,7 +407,7 @@
    that are more revealing.
    Second, the latest JACK includes the functionality of
    \texttt{a2jmidid}, so it is not needed here.
-   \texttt{Seq66} extracts the simple device name from these lines.
+   \texttt{Seq66} will extract the simple device name from these lines.
 
    \begin{tcolorbox}
       \textbf{Tip:}
@@ -457,7 +420,7 @@
       (The "alias" check-boxes will not do the trick.)
    \end{tcolorbox}
 
-   A first-time modification needed for JACK is setting up \textsl{Seq66} to
+   A first-time modification needed is setting up \textsl{Seq66} to
    use the \textsl{JACK} audio/MIDI subsystem (on \textsl{Linux}).
    JACK usage can be set in the user-interface using
    \textbf{Edit / Preferences / JACK}.
@@ -468,8 +431,8 @@
       $ qseq66 --jack --no-jack-connect
    \end{verbatim}
 
-   The status of using JACK is saved in the 'rc' file noted in the previous
-   section.
+   The status of using JACK is saved (at exit)
+   in the 'rc' file noted in the previous section.
    That file can be directly edited (when \textsl{Seq66} is not running.
    In the 'rc' file, look for the following line:
 
@@ -566,7 +529,8 @@
       As per a search, it appears that \textsl{JACK version 1}
       and \textsl{Pipewire} incorportate \textsl{a2jmidid}
       functionality, while \textsl{JACK version 2} does not.
-      Our computers run version 1.9.22. Confusing.
+      Our computers run version 1.9.22. Confusing default
+      compiler options?
    \end{tcolorbox}
 
    \begin{tcolorbox}
@@ -753,12 +717,54 @@
    The author of \textsl{NSM} has provided documentation for session-management
    which provides very strict instructions on how an application must behave
    under session management.  \textsl{Seq66} tries very hard to stick to these
-   instructions.  One major adjustment an application must make is to adhere to
-   the "File menu" guidelines.
+   instructions.
+
+   The \textbf{File} menu entries are different under NSM.
+   Here are the restrictions on the \textbf{File} menu of
+   an NSM-compliant application:
+
+   \begin{itemize}
+      \item \textbf{New}.
+         Can clear or reset the current project (with optional user
+         confirmation).
+         Not allowed: creating new items in a location outside the
+         session are.
+         \textsl{Seq66}:
+         Sets up the creation of a new MIDI file.
+      \item \textbf{Open}.
+         Must be \textsl{disabled}.
+         \textsl{Seq66}:
+         Provides \textbf{Import} menus for configuration, MIDI files,
+         and playlists.
+      \item \textbf{Save}.
+         No change in usage, except that the save destination is
+         not selectable by the user.
+         \textsl{Seq66}:
+         Saves MIDI files in the project location
+         \texttt{\$SESSIONROOT} for the following directory:
+         (Is immediate saving of configuration in the \texttt{config}
+         subdirectory desirable as well?)
+      \item \textbf{Save As}.
+         Must be \textsl{disabled}.
+         \textsl{Seq66}:
+         Provides \textbf{Export} menus for configuration, standard
+         MIDI files, Song conversion, and SMF 0.
+         (We need an option to export Seq66-format MIDI when in NSM).
+      \item \textbf{Close}.
+         Must be \textsl{disabled} unless it disconnects the application
+         from session management.
+         \textsl{Seq66}:
+         Not implemented.
+      \item \textbf{Quit/Exit}.
+         Behaves normally,
+         \textsl{Seq66}:
+         Need to verify. Might work differently if JACK not running.
+   \end{itemize}
 
 \begin{figure}[H]
    \centering 
-   \includegraphics[scale=0.65]{tabs/session/nsm-qseq66-menus-2.png}
+%  \includegraphics[scale=0.65]{tabs/session/nsm-qseq66-menus-2.png}
+   \includegraphics[scale=0.65]{nsm/nsm-file-menu.png}
    \caption*{File Menu Under NSM, Composite View}
 \end{figure}
 
@@ -876,6 +882,7 @@
    \textsl{New/Non Session Manager} \cite{nsm}
    with the JACK project's \texttt{nsm-legacy-gui},
    and \textsl{JASM-Sessions} \cite{jasm}.
+   We briefly cover them later.
 
 \subsubsection{Session Management / NSM / Debugging}
 \label{subsubsec:session_mgmt_debugging}
@@ -921,7 +928,8 @@
    daemon, saving and restoring patches.
    The author of NSM created the \texttt{asspatch}
    application for ALSA patching, but its status is unclear.
-   It does not appear to support the OSC protocol needed
+   It does not appear to support the OSC
+   protocol (\cite{osc}) needed
    to communicate with NSM.
 
    It would be nice to provide that communication.

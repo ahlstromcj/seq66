@@ -25,7 +25,7 @@
  * \library       seq66 application
  * \author        Chris Ahlstrom
  * \date          2020-03-22
- * \updates       2026-12-23
+ * \updates       2026-12-28
  * \license       GNU GPLv2 or above
  *
  *  Note that this module is part of the libseq66 library, not the libsessions
@@ -159,7 +159,8 @@ smanager::reroute_to_log (const std::string & filepath) const
  *  CLI versions of the application.
  *
  *  Note that ./configure sets the client name to seq66. But it is probably
- *  better to distinguish qseq66 from seq66cli.
+ *  better to distinguish qseq66 from seq66cli. Actually, configure has
+ *  been replaced by Meson, which builds both versions.
  */
 
 void
@@ -691,12 +692,17 @@ smanager::close_session (std::string & msg, bool ok)
     {
         result = perf()->finish();              /* tear down performer       */
 
-        if (usr().in_nsm_session())             /* ca 2026-12-23             */
-        {
+        /*
+         * This test is a mistake. It causes 'rc' not to be saved when not
+         * in an NSM session.
+         *
+         *  if (usr().in_nsm_session())             // ca 2026-12-23             //
+         *  {
+         */
+
             perf()->put_settings(rc(), usr());  /* copy latest settings      */
             if (result)
                 (void) save_session(msg, result);
-        }
     }
     result = ok;
     (void) session_close();                     /* daemonize signals exit   */
@@ -778,12 +784,20 @@ smanager::save_session (std::string & msg, bool ok)
              * values.
              */
 
+#if USE_THIS_CODE   // Why skip the saves????
             if (usr().in_nsm_session())
             {
                 session_message("NSM session", "Skipping configuration saves");
             }
             else
             {
+#endif
+                /*
+                 * Saves 'ctrl', 'drums', 'mutes', 'playlist', 'rc', and
+                 * 'usr'. In the nsm session directory, the 'rc' file
+                 * indicates the use of JACK.
+                 */
+
                 if (rc().auto_ctrl_save())
                 {
                     std::string mcfname = rc().midi_control_filespec();
@@ -805,7 +819,9 @@ smanager::save_session (std::string & msg, bool ok)
                     session_message("Save", "Note-mapper");
                     result = perf()->save_note_mapper();        // add msg return?
                 }
+#if USE_THIS_CODE
             }
+#endif
         }
         else
         {
